@@ -1,0 +1,6523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>薪资计算器 · 税前税后与 Offer 对比</title>
+  <meta name="description" content="税前税后双向换算，五险一金、专项附加扣除与年终奖一并算清；最多三套方案并排比较。">
+  <style>
+:root {
+  --paper: #f3efe4;
+  --paper-deep: #eae4d5;
+  --surface: #fffdf7;
+  --surface-2: #f9f5ea;
+  --surface-3: #f3eddf;
+  --ink: #191713;
+  --ink-soft: #3b372f;
+  --muted: #776f60;
+  --line: #ded5c3;
+  --line-strong: #c8bca5;
+  --red: #b23b2b;
+  --red-deep: #8e2c1f;
+  --red-soft: #f5e5df;
+  --jade: #1d5b4b;
+  --jade-soft: #e2ede8;
+  --gold: #9e7324;
+  --gold-soft: #f4ead2;
+  --dark: #1b1916;
+  --dark-2: #25211b;
+  --cream: #f6f0e3;
+  --cream-dim: rgba(246, 240, 227, 0.56);
+  --shadow: 0 1px 2px rgba(25, 23, 19, 0.04), 0 18px 44px -30px rgba(25, 23, 19, 0.34);
+  --shadow-deep: 0 28px 70px -40px rgba(25, 23, 19, 0.62);
+  --sans: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  --serif: "Georgia", "Times New Roman", "Songti SC", "STSong", "SimSun", serif;
+  --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", "Liberation Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.55;
+  background-color: var(--paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"),
+    radial-gradient(1100px 620px at 10% -12%, rgba(255, 255, 255, 0.92), transparent 62%),
+    radial-gradient(880px 520px at 102% -4%, rgba(178, 59, 43, 0.07), transparent 58%),
+    repeating-linear-gradient(to bottom, transparent 0 47px, rgba(25, 23, 19, 0.026) 47px 48px);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--red);
+  color: var(--cream);
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 172px;
+  gap: 40px;
+  align-items: center;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 62px 36px 38px;
+}
+
+.hero-copy > * {
+  animation: rise-in 0.65s cubic-bezier(0.22, 0.72, 0.2, 1) both;
+}
+
+.hero-copy > *:nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.hero-copy > *:nth-child(3) {
+  animation-delay: 0.13s;
+}
+
+.hero-copy > *:nth-child(4) {
+  animation-delay: 0.19s;
+}
+
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+
+.eyebrow span + span {
+  display: inline-flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.eyebrow span + span::before {
+  content: "";
+  width: 26px;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+h1 {
+  max-width: 880px;
+  margin: 20px 0 16px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(38px, 5.2vw, 68px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.048em;
+}
+
+h1 em {
+  position: relative;
+  display: inline-block;
+  color: var(--red);
+  font-style: normal;
+}
+
+h1 em::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0.08em;
+  left: 0;
+  height: 0.13em;
+  background: var(--red);
+  opacity: 0.16;
+}
+
+.lede {
+  max-width: 620px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.meta-chip {
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  background: rgba(255, 253, 247, 0.55);
+}
+
+.hero-seal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  width: 152px;
+  aspect-ratio: 1;
+  border: 2px solid var(--red);
+  color: var(--red);
+  opacity: 0.88;
+  transform: rotate(5deg);
+  animation: seal-in 0.9s cubic-bezier(0.22, 0.72, 0.2, 1) 0.15s both;
+}
+
+.hero-seal::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(178, 59, 43, 0.45);
+}
+
+.seal-char {
+  font-family: var(--serif);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+.seal-caption {
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.26em;
+}
+
+/* ---------- Layout ---------- */
+
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 36px 56px;
+}
+
+.section {
+  margin-top: 52px;
+}
+
+.section-head {
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-strong);
+  margin-bottom: 18px;
+}
+
+.section-head > div {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.section-index {
+  padding: 2px 5px;
+  border: 1px solid rgba(178, 59, 43, 0.35);
+  border-radius: 3px;
+  color: var(--red);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+}
+
+.section-aside {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+
+.mobile-hint {
+  display: none;
+  margin: -6px 0 10px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.compare-section .mobile-hint {
+  color: rgba(246, 240, 227, 0.48);
+}
+
+.mobile-inline-hint {
+  display: none;
+  color: var(--red);
+}
+
+/* ---------- Control deck ---------- */
+
+.control-deck {
+  position: sticky;
+  top: 14px;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 253, 247, 0.9);
+  box-shadow: 0 12px 34px -26px rgba(25, 23, 19, 0.42);
+  backdrop-filter: blur(16px) saturate(1.08);
+}
+
+.control-group {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+
+.control-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--paper-deep);
+}
+
+.segmented button {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.segmented button:hover {
+  color: var(--ink);
+}
+
+.segmented button.is-active {
+  background: var(--ink);
+  color: var(--cream);
+  box-shadow: 0 1px 4px rgba(25, 23, 19, 0.24);
+}
+
+.segmented--soft button.is-active {
+  background: var(--surface);
+  color: var(--red);
+  box-shadow: 0 1px 3px rgba(25, 23, 19, 0.1);
+}
+
+.segmented button:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.control-spacer {
+  flex: 1;
+}
+
+.control-note {
+  max-width: 330px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+  text-align: right;
+}
+
+.control-select {
+  height: 32px;
+  max-width: 152px;
+  padding: 0 26px 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 12px) 14px,
+    calc(100% - 8px) 14px;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+  color: var(--ink-soft);
+  font-size: 11px;
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.control-select:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(25, 23, 19, 0.06);
+}
+
+.add-scheme {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+
+.add-scheme:hover {
+  background: var(--red-deep);
+}
+
+.add-scheme:active {
+  transform: translateY(1px);
+}
+
+.add-scheme:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* ---------- Scheme cards ---------- */
+
+.scheme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.scheme-grid[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.scheme-grid[data-count="1"] {
+  grid-template-columns: minmax(0, 820px);
+  justify-content: center;
+}
+
+body.view-single .add-scheme {
+  display: none;
+}
+
+body.view-single .scheme-card .icon-button[data-action="delete"] {
+  display: none;
+}
+
+body.view-single .mini-result {
+  display: none;
+}
+
+body.view-single #schemeSection .section-head,
+body.view-single .single-result-section .section-head {
+  max-width: 820px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+body.view-single .process-section {
+  max-width: 1120px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.scheme-card {
+  --card-accent: var(--jade);
+  --card-soft: var(--jade-soft);
+  position: relative;
+  min-width: 0;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: rise-in 0.5s cubic-bezier(0.22, 0.72, 0.2, 1) both;
+}
+
+.scheme-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 20px;
+  left: 20px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--card-accent);
+  opacity: 0.88;
+}
+
+.scheme-card[data-index="1"] {
+  --card-accent: var(--red);
+  --card-soft: var(--red-soft);
+}
+
+.scheme-card[data-index="2"] {
+  --card-accent: var(--gold);
+  --card-soft: var(--gold-soft);
+}
+
+.scheme-card:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.scheme-card:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.card-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.scheme-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--card-accent);
+  border-radius: 7px;
+  background: var(--card-soft);
+  color: var(--card-accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.name-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.scheme-name {
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  background: transparent;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  outline: none;
+  transition: border-color 0.18s ease;
+}
+
+.scheme-name:hover {
+  border-bottom-color: var(--line-strong);
+}
+
+.scheme-name:focus {
+  border-bottom-color: var(--card-accent);
+}
+
+.icon-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.icon-button:hover:not(:disabled) {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--red);
+}
+
+.icon-button:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+/* Salary panel */
+
+.salary-panel {
+  position: relative;
+  overflow: hidden;
+  padding: 11px 13px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fcf9f1, #f7f1e4);
+  transition: background 0.22s ease, border-color 0.22s ease;
+}
+
+.salary-panel::after {
+  content: "MONTHLY";
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  color: var(--line-strong);
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: 0.18em;
+}
+
+body.mode-reverse .salary-panel {
+  border-color: #e2c4b6;
+  background: linear-gradient(180deg, #fbf1eb, #f6e7de);
+}
+
+body.mode-reverse .salary-panel::after {
+  content: "TARGET NET";
+  color: #d3aa99;
+}
+
+.panel-label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.panel-unit {
+  color: var(--line-strong);
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+}
+
+.big-money {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  margin-top: 1px;
+}
+
+.big-money .currency {
+  color: var(--card-accent);
+  font-family: var(--mono);
+  font-size: 15px;
+}
+
+.big-money input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: 1.5px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(25px, 2.35vw, 34px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.18s ease;
+}
+
+.big-money input:focus {
+  border-bottom-color: var(--card-accent);
+}
+
+.salary-hint {
+  min-height: 15px;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.45;
+}
+
+.salary-hint strong {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+/* Fields */
+
+.field {
+  margin-top: 11px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 11px;
+}
+
+.label-row {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.field label,
+.field .field-label,
+.label-row > label,
+.line-field > label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.tiny {
+  color: var(--line-strong);
+  font-size: 8.5px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.text-input,
+.select-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fffdf8;
+  color: var(--ink);
+  font-size: 11.5px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.text-input:focus,
+.select-input:focus {
+  border-color: var(--card-accent);
+  box-shadow: 0 0 0 3px rgba(29, 91, 75, 0.08);
+}
+
+.select-input {
+  padding-right: 26px;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 12px) 14px,
+    calc(100% - 8px) 14px;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+}
+
+.city-note {
+  margin: 4px 0 0;
+  color: var(--line-strong);
+  font-size: 8.5px;
+  line-height: 1.45;
+}
+
+.city-note.is-warn {
+  color: var(--red);
+}
+
+.auto-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--card-soft);
+  color: var(--card-accent);
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.link-button {
+  margin-top: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--card-accent);
+  font-size: 8.5px;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.line-field {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding: 2px 0;
+}
+
+.line-field > label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.line-field > label span {
+  color: var(--line-strong);
+  font-size: 8.5px;
+  font-weight: 400;
+}
+
+.inline-money {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fffdf8;
+  transition: border-color 0.16s ease;
+}
+
+.inline-money:focus-within {
+  border-color: var(--card-accent);
+}
+
+.inline-money span {
+  color: var(--line-strong);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.inline-money input {
+  width: 106px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.inline-money.small {
+  height: 26px;
+}
+
+.inline-money.small input {
+  width: 70px;
+  font-size: 10.5px;
+}
+
+/* Fund ratios */
+
+.fund-block {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.ratio-row {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin-top: 5px;
+}
+
+.ratio-label {
+  flex: 0 0 26px;
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.ratio-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.ratio-chip {
+  width: 32px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  cursor: pointer;
+  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.ratio-chip:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.ratio-chip.is-active {
+  border-color: var(--card-accent);
+  background: var(--card-accent);
+  color: var(--cream);
+}
+
+.ratio-chip:focus-visible {
+  outline: 2px solid var(--card-accent);
+  outline-offset: 1px;
+}
+
+/* Deductions */
+
+.deduct-box {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.deduct-box summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  list-style: none;
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.deduct-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.deduct-total {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 400;
+}
+
+.chev {
+  display: inline-block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.deduct-box[open] > summary .chev {
+  transform: rotate(180deg);
+}
+
+.deduct-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.deduct-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+
+.deduct-row > span:first-child {
+  white-space: nowrap;
+}
+
+.deduct-row em {
+  color: var(--line-strong);
+  font-size: 8.5px;
+  font-style: normal;
+}
+
+.deduct-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  padding: 1px 0 1px 2px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.deduct-sub select {
+  height: 24px;
+  padding: 0 20px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background-color: #fffdf8;
+  color: var(--ink);
+  font-size: 9.5px;
+  outline: none;
+}
+
+.mini-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 5px;
+  background: var(--paper-deep);
+}
+
+.mini-seg button {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 9px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.mini-seg button.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(25, 23, 19, 0.1);
+}
+
+.mini-seg button:focus-visible {
+  outline: 1px solid var(--card-accent);
+  outline-offset: 1px;
+}
+
+.stepper {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.stepper button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stepper button:hover {
+  border-color: var(--card-accent);
+  color: var(--card-accent);
+}
+
+.stepper strong {
+  min-width: 12px;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10px;
+  text-align: center;
+}
+
+.check-label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.check-label input {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  accent-color: var(--card-accent);
+}
+
+/* Custom city */
+
+.custom-panel {
+  margin-top: 9px;
+  padding: 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.custom-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  color: var(--ink-soft);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.custom-head span {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 400;
+}
+
+.custom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+
+.custom-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.custom-grid input,
+.rate-line input {
+  width: 100%;
+  height: 24px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fffdf8;
+  color: var(--ink);
+  font-size: 9.5px;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-grid input:focus,
+.rate-line input:focus {
+  border-color: var(--card-accent);
+}
+
+.rate-grid {
+  display: grid;
+  grid-template-columns: 32px repeat(2, minmax(0, 1fr));
+  gap: 4px 7px;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line);
+}
+
+.rate-head {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 32px repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  color: var(--line-strong);
+  font-size: 7.5px;
+  text-align: center;
+}
+
+.rate-head span:first-child {
+  text-align: left;
+}
+
+.rate-line {
+  display: contents;
+}
+
+.rate-line > span {
+  color: var(--muted);
+  font-size: 8.5px;
+}
+
+/* Mini result */
+
+.mini-result {
+  position: relative;
+  overflow: hidden;
+  margin-top: 13px;
+  padding: 11px 12px 10px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.mini-result::after {
+  content: "";
+  position: absolute;
+  right: -28px;
+  bottom: -42px;
+  width: 110px;
+  height: 110px;
+  border: 1px solid rgba(246, 240, 227, 0.08);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.mini-label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--cream-dim);
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.mini-tag {
+  padding: 1px 4px;
+  border: 1px solid rgba(246, 240, 227, 0.18);
+  border-radius: 3px;
+  font-size: 7px;
+  letter-spacing: 0.08em;
+}
+
+.mini-value {
+  margin-top: 1px;
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-value .cny {
+  margin-right: 3px;
+  color: #e8a08e;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(246, 240, 227, 0.12);
+}
+
+.mini-grid span {
+  color: var(--cream-dim);
+  font-size: 8.5px;
+}
+
+.mini-grid b {
+  display: block;
+  color: var(--cream);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Compare board ---------- */
+
+.compare-section {
+  position: relative;
+  overflow: hidden;
+  margin-top: 56px;
+  padding: 24px 24px 18px;
+  border-radius: 12px;
+  background:
+    radial-gradient(800px 420px at 88% -10%, rgba(178, 59, 43, 0.19), transparent 60%),
+    radial-gradient(700px 500px at 0% 110%, rgba(240, 196, 122, 0.06), transparent 62%),
+    var(--dark);
+  color: var(--cream);
+  box-shadow: var(--shadow-deep);
+}
+
+.compare-section::before {
+  content: "比";
+  position: absolute;
+  top: -76px;
+  right: -24px;
+  color: rgba(246, 240, 227, 0.032);
+  font-family: var(--serif);
+  font-size: 300px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.compare-section .section-head {
+  position: relative;
+  z-index: 1;
+  border-bottom-color: rgba(246, 240, 227, 0.16);
+}
+
+.compare-section .section-index {
+  border-color: rgba(232, 160, 142, 0.42);
+  color: #e8a08e;
+}
+
+.compare-section .section-aside {
+  color: rgba(246, 240, 227, 0.5);
+}
+
+.compare-scroll {
+  position: relative;
+  z-index: 1;
+  overflow-x: auto;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+.compare-board {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.18fr) repeat(2, minmax(0, 1fr));
+  min-width: 620px;
+}
+
+.compare-board[data-count="2"] {
+  grid-template-columns: minmax(150px, 1.18fr) repeat(2, minmax(0, 1fr));
+}
+
+.compare-board[data-count="3"] {
+  grid-template-columns: minmax(150px, 1.18fr) repeat(3, minmax(0, 1fr));
+}
+
+.cmp-head {
+  padding: 10px 12px 13px 4px;
+  border-bottom: 1px solid rgba(246, 240, 227, 0.14);
+  color: var(--cream-dim);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.cmp-head.scheme {
+  padding-left: 14px;
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.cmp-scheme-name {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.cmp-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #82b8a6;
+}
+
+.cmp-head.scheme:nth-of-type(3) .cmp-dot {
+  background: #e08a76;
+}
+
+.cmp-head.scheme:nth-of-type(4) .cmp-dot {
+  background: #e3b75f;
+}
+
+.cmp-head small {
+  display: block;
+  margin-top: 3px;
+  color: rgba(246, 240, 227, 0.44);
+  font-family: var(--sans);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cmp-label {
+  padding: 16px 14px 15px 4px;
+  border-bottom: 1px solid rgba(246, 240, 227, 0.09);
+}
+
+.cmp-label strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cmp-label span {
+  display: block;
+  margin-top: 3px;
+  color: rgba(246, 240, 227, 0.44);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.cmp-label .spread {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  margin-top: 7px;
+  padding: 2px 5px;
+  border: 1px solid rgba(246, 240, 227, 0.15);
+  border-radius: 3px;
+  color: rgba(246, 240, 227, 0.62);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+
+.cmp-cell {
+  position: relative;
+  padding: 15px 12px 14px 14px;
+  border-bottom: 1px solid rgba(246, 240, 227, 0.09);
+}
+
+.cmp-cell.is-max {
+  border-bottom-color: transparent;
+  border-radius: 6px;
+  background: rgba(240, 196, 122, 0.085);
+  box-shadow: inset 0 0 0 1px rgba(240, 196, 122, 0.2);
+}
+
+.cmp-cell.is-min {
+  border-bottom-color: transparent;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(246, 240, 227, 0.08);
+}
+
+.cmp-value {
+  display: block;
+  color: var(--cream);
+  font-family: var(--serif);
+  font-size: clamp(21px, 2vw, 29px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cmp-cell.is-max .cmp-value {
+  color: #f0c47a;
+}
+
+.cmp-cell.is-min .cmp-value {
+  color: #c9c1b2;
+}
+
+.cmp-sub {
+  display: block;
+  margin-top: 3px;
+  color: rgba(246, 240, 227, 0.43);
+  font-size: 8.5px;
+  line-height: 1.4;
+}
+
+.cmp-flag {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  padding: 1px 4px;
+  border: 1px solid;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 7px;
+  line-height: 1.3;
+}
+
+.flag-high {
+  border-color: rgba(240, 196, 122, 0.36);
+  color: #f0c47a;
+}
+
+.flag-low {
+  border-color: rgba(246, 240, 227, 0.16);
+  color: rgba(246, 240, 227, 0.48);
+}
+
+.compare-foot {
+  position: relative;
+  z-index: 1;
+  margin: 13px 0 0;
+  color: rgba(246, 240, 227, 0.4);
+  font-size: 9px;
+  line-height: 1.65;
+}
+
+/* ---------- Single result ---------- */
+
+#singleResult {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.single-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 24px 19px;
+  border-radius: 11px;
+  background:
+    radial-gradient(560px 300px at 92% -10%, rgba(178, 59, 43, 0.18), transparent 60%),
+    var(--dark);
+  color: var(--cream);
+  box-shadow: var(--shadow-deep);
+}
+
+.single-hero::after {
+  content: "薪";
+  position: absolute;
+  right: -16px;
+  bottom: -56px;
+  color: rgba(246, 240, 227, 0.035);
+  font-family: var(--serif);
+  font-size: 220px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.single-hero-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.single-kicker {
+  color: rgba(246, 240, 227, 0.58);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.single-sub {
+  margin: 6px 0 0;
+  color: rgba(246, 240, 227, 0.56);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.single-sub b {
+  color: var(--cream);
+  font-weight: 600;
+}
+
+.ghost-button {
+  flex: none;
+  padding: 8px 12px;
+  border: 1px solid rgba(246, 240, 227, 0.26);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cream);
+  font-size: 10px;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.ghost-button:hover {
+  border-color: rgba(246, 240, 227, 0.6);
+  background: rgba(246, 240, 227, 0.06);
+}
+
+.single-stats {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 18px;
+  border-top: 1px solid rgba(246, 240, 227, 0.14);
+}
+
+.single-stat {
+  min-width: 0;
+  padding: 13px 14px 12px;
+  border-left: 1px solid rgba(246, 240, 227, 0.12);
+}
+
+.single-stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.single-stat span {
+  display: block;
+  color: rgba(246, 240, 227, 0.5);
+  font-size: 9px;
+}
+
+.single-stat strong {
+  display: block;
+  margin-top: 2px;
+  color: var(--cream);
+  font-family: var(--serif);
+  font-size: clamp(20px, 1.75vw, 26px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.single-stat small {
+  display: block;
+  margin-top: 2px;
+  color: rgba(246, 240, 227, 0.4);
+  font-size: 8px;
+}
+
+.single-stat.is-primary strong {
+  color: #f0c47a;
+}
+
+.single-verify {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 18px;
+  margin-top: 4px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(246, 240, 227, 0.12);
+  color: rgba(246, 240, 227, 0.5);
+  font-size: 9px;
+}
+
+.single-verify b {
+  color: var(--cream);
+  font-weight: 600;
+}
+
+.single-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 11px;
+}
+
+.single-detail-card {
+  min-width: 0;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.single-detail-card h3 {
+  margin: 0 0 9px;
+  color: var(--red);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.single-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.single-row {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid #eee7d9;
+  color: var(--ink-soft);
+  font-size: 10.5px;
+}
+
+.single-row:last-child {
+  border-bottom: 0;
+}
+
+.single-row span {
+  color: var(--muted);
+}
+
+.single-row b {
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.single-row.is-total {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.single-row.is-total span,
+.single-row.is-total b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.single-row.is-net b {
+  color: var(--jade);
+  font-weight: 600;
+}
+
+/* ---------- Detail table ---------- */
+
+.table-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.salary-table {
+  width: 100%;
+  min-width: 700px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11.5px;
+}
+
+.salary-table th:first-child {
+  width: 32%;
+}
+
+.salary-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.salary-table thead th:first-child {
+  left: 0;
+  z-index: 3;
+  color: var(--ink);
+  text-align: left;
+}
+
+.salary-table th.row-label {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding: 8px 14px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.salary-table td {
+  padding: 8px 14px;
+  border-bottom: 1px solid #eee7d9;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.salary-table tbody tr:last-child th,
+.salary-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.salary-table tr.group th,
+.salary-table tr.group td {
+  position: static;
+  padding: 6px 14px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--red);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.salary-table tbody tr:hover td {
+  background: #fcf8ef;
+}
+
+.salary-table tbody tr:hover th.row-label {
+  background: #fcf8ef;
+}
+
+.salary-table td.emphasis {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.salary-table td.net {
+  color: var(--jade);
+  font-weight: 600;
+}
+
+.salary-table th.row-label .row-note {
+  margin-left: 6px;
+  color: var(--line-strong);
+  font-size: 8px;
+  font-weight: 400;
+}
+
+.salary-table thead .scheme-th {
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+@media (min-width: 761px) {
+  .salary-table thead th:not(:first-child),
+  .salary-table td {
+    text-align: center;
+  }
+}
+
+/* ---------- Process ---------- */
+
+.process-section {
+  padding: 0 22px 22px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.process-summary {
+  margin-bottom: 0;
+  padding: 20px 0 14px;
+  border-bottom-color: var(--line-strong);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.process-summary::-webkit-details-marker {
+  display: none;
+}
+
+.process-section[open] .process-summary {
+  border-bottom-color: var(--line);
+}
+
+.process-section[open] .process-summary .chev {
+  transform: rotate(180deg);
+}
+
+.process-body {
+  padding-top: 17px;
+}
+
+.process-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.process-tab {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.process-tab .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--jade);
+}
+
+.process-tab:nth-child(2) .dot {
+  background: var(--red);
+}
+
+.process-tab:nth-child(3) .dot {
+  background: var(--gold);
+}
+
+.process-tab.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.process-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.param-card {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-2);
+}
+
+.param-card h3 {
+  margin: 0 0 9px;
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.param-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 12px;
+  margin: 0;
+  font-size: 9.5px;
+}
+
+.param-list dt {
+  color: var(--muted);
+}
+
+.param-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink-soft);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.param-note {
+  margin: 9px 0 0;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 8.5px;
+  line-height: 1.55;
+}
+
+.small-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9px;
+}
+
+.small-table th {
+  padding: 3px 2px 5px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.small-table th:first-child,
+.small-table td:first-child {
+  text-align: left;
+}
+
+.small-table td {
+  padding: 4px 2px;
+  border-bottom: 1px solid #eee7d9;
+  color: var(--ink-soft);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.small-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.small-table tr.total td {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.monthly-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 16px 0 6px;
+}
+
+.monthly-head h3 {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.monthly-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 8.5px;
+}
+
+.monthly-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.monthly-table {
+  width: 100%;
+  min-width: 960px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 9px;
+}
+
+.monthly-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.monthly-table th:first-child {
+  left: 0;
+  z-index: 2;
+  text-align: left;
+}
+
+.monthly-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid #eee7d9;
+  color: var(--ink-soft);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.monthly-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  font-family: var(--mono);
+}
+
+.monthly-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.monthly-table tbody tr:hover td {
+  background: #fcf8ef;
+}
+
+.monthly-table tbody tr:hover td:first-child {
+  background: #fcf8ef;
+}
+
+.monthly-table tbody tr.is-final td {
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.monthly-table tbody tr.is-final td:first-child {
+  background: var(--surface-2);
+}
+
+.tax-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 16px;
+}
+
+.tax-card {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+}
+
+.tax-card h3 {
+  margin: 0 0 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.tax-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.5px;
+}
+
+.tax-table th {
+  padding: 4px 3px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tax-table th:first-child,
+.tax-table td:first-child {
+  text-align: left;
+}
+
+.tax-table td {
+  padding: 4px 3px;
+  border-bottom: 1px solid #eee7d9;
+  color: var(--ink-soft);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tax-table tr.is-current td {
+  background: var(--gold-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tax-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.bonus-check {
+  margin: 9px 0 0;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 8.5px;
+  line-height: 1.6;
+}
+
+.bonus-check strong {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.data-note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 8.5px;
+  line-height: 1.6;
+}
+
+/* ---------- Footer ---------- */
+
+.disclaimer {
+  margin-top: 42px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.75;
+}
+
+.disclaimer p {
+  margin: 0;
+}
+
+.disclaimer strong {
+  margin-right: 4px;
+  color: var(--red);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  justify-content: space-between;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 36px 36px;
+  color: var(--line-strong);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes seal-in {
+  from {
+    opacity: 0;
+    transform: rotate(11deg) scale(0.92);
+  }
+  to {
+    opacity: 0.88;
+    transform: rotate(5deg) scale(1);
+  }
+}
+
+@media (max-width: 1120px) {
+  .scheme-grid,
+  .scheme-grid[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scheme-grid[data-count="3"] .scheme-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .process-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .control-note {
+    display: none;
+  }
+
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr) 150px;
+  }
+
+  .hero-seal {
+    width: 136px;
+  }
+}
+
+@media (max-width: 980px) {
+  .control-deck {
+    position: static;
+  }
+
+  .footer,
+  .page,
+  .hero-inner {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .compare-board {
+    grid-template-columns: minmax(140px, 1.1fr) repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .hero-inner {
+    grid-template-columns: 1fr;
+    padding-top: 34px;
+    padding-bottom: 24px;
+  }
+
+  .hero-seal {
+    display: none;
+  }
+
+  h1 {
+    margin-top: 16px;
+    margin-bottom: 12px;
+    font-size: clamp(32px, 8.8vw, 44px);
+  }
+
+  .lede {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .hero-meta {
+    gap: 6px;
+    margin-top: 16px;
+  }
+
+  .meta-chip {
+    padding: 4px 8px;
+    font-size: 9.5px;
+  }
+
+  .text-input,
+  .select-input {
+    height: 36px;
+    font-size: 12px;
+  }
+
+  .inline-money {
+    height: 34px;
+  }
+
+  .inline-money input {
+    font-size: 12.5px;
+  }
+
+  .ratio-chip {
+    height: 30px;
+  }
+
+  .icon-button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .stepper button {
+    width: 24px;
+    height: 24px;
+  }
+
+  .mini-seg button {
+    padding: 5px 9px;
+    font-size: 9.5px;
+  }
+
+  .control-select {
+    height: 34px;
+  }
+
+  .page {
+    padding-right: 18px;
+    padding-bottom: 40px;
+    padding-left: 18px;
+  }
+
+  .hero-inner {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .footer {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .scheme-grid,
+  .scheme-grid[data-count="2"],
+  .scheme-grid[data-count="3"] {
+    grid-template-columns: 1fr;
+  }
+
+  .scheme-grid[data-count="3"] .scheme-card:last-child {
+    grid-column: auto;
+  }
+
+  .section {
+    margin-top: 40px;
+  }
+
+  .section-aside {
+    display: none;
+  }
+
+  #singleResult {
+    max-width: none;
+  }
+
+  .single-hero {
+    padding: 16px 15px 14px;
+  }
+
+  .single-hero::after {
+    right: -12px;
+    bottom: -42px;
+    font-size: 160px;
+  }
+
+  .single-hero-top {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .single-hero-top .ghost-button {
+    align-self: stretch;
+    padding: 9px 12px;
+    text-align: center;
+  }
+
+  .single-stats {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 14px;
+  }
+
+  .single-stat {
+    padding: 11px 0;
+    border-left: 0;
+    border-top: 1px solid rgba(246, 240, 227, 0.12);
+  }
+
+  .single-stat:first-child {
+    padding-left: 0;
+  }
+
+  .single-stat:nth-child(2n) {
+    padding-left: 14px;
+  }
+
+  .single-stat:nth-child(2n + 1) {
+    padding-right: 14px;
+    border-right: 1px solid rgba(246, 240, 227, 0.12);
+  }
+
+  .single-stat:nth-child(-n + 2) {
+    border-top: 0;
+  }
+
+  .single-stat strong {
+    font-size: clamp(20px, 6.2vw, 25px);
+  }
+
+  .single-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .single-detail-card {
+    padding: 14px 14px 12px;
+  }
+
+  .single-row {
+    font-size: 10px;
+  }
+
+  .compare-section {
+    padding: 18px 14px 14px;
+    border-radius: 9px;
+  }
+
+  .compare-board[data-count="2"] {
+    grid-template-columns: 118px repeat(2, 180px);
+    min-width: 478px;
+  }
+
+  .compare-board[data-count="3"] {
+    grid-template-columns: 118px repeat(3, 180px);
+    min-width: 658px;
+  }
+
+  .salary-table {
+    min-width: 540px;
+  }
+
+  .salary-table th:first-child {
+    width: 150px;
+  }
+
+  .salary-table th.row-label {
+    white-space: normal;
+  }
+
+  .salary-table th.row-label .row-note {
+    display: block;
+    margin-top: 1px;
+    margin-left: 0;
+  }
+
+  .cmp-head:first-child,
+  .cmp-label {
+    position: sticky;
+    left: 0;
+    background: var(--dark);
+  }
+
+  .cmp-head:first-child {
+    z-index: 3;
+  }
+
+  .cmp-label {
+    z-index: 2;
+    box-shadow: 12px 0 18px -20px rgba(0, 0, 0, 0.9);
+  }
+
+  .mobile-hint {
+    display: block;
+  }
+
+  .mobile-inline-hint {
+    display: inline;
+  }
+
+  .cmp-value {
+    font-size: 22px;
+  }
+
+  .process-section {
+    padding: 0 14px 16px;
+  }
+
+  .process-grid,
+  .tax-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .process-summary {
+    padding-top: 16px;
+  }
+
+  .footer {
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .control-deck {
+    gap: 10px;
+    padding: 9px 10px;
+  }
+
+  .control-group {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .segmented button {
+    padding: 7px 10px;
+    font-size: 10.5px;
+  }
+
+  .add-scheme {
+    margin-left: auto;
+    padding: 8px 12px;
+    font-size: 10.5px;
+  }
+
+  .mini-value {
+    font-size: 24px;
+  }
+
+  .cmp-value {
+    font-size: 20px;
+  }
+
+  .big-money input {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 360px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Modern light theme ---------- */
+
+:root {
+  --paper: #f5f6fa;
+  --paper-deep: #eef0f6;
+  --surface: #ffffff;
+  --surface-2: #f7f8fb;
+  --surface-3: #eef0f5;
+  --ink: #1d2130;
+  --ink-soft: #3b4050;
+  --muted: #7b8194;
+  --line: #e7e9f0;
+  --line-strong: #d9dce7;
+  --accent: #5b4ee0;
+  --accent-2: #4a3ed0;
+  --accent-soft: #efedff;
+  --success: #0f9f6e;
+  --success-soft: #e8f8f1;
+  --danger: #e5484d;
+  --red: var(--accent);
+  --red-deep: var(--accent-2);
+  --red-soft: var(--accent-soft);
+  --jade: var(--success);
+  --jade-soft: var(--success-soft);
+  --gold: #3b82f6;
+  --gold-soft: #eaf2ff;
+  --dark: #ffffff;
+  --dark-2: #f7f8fb;
+  --cream: #1d2130;
+  --cream-dim: #7b8194;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --serif: var(--sans);
+  --mono: var(--sans);
+  --shadow: 0 1px 2px rgba(20, 25, 40, 0.03), 0 10px 30px -20px rgba(20, 25, 40, 0.18);
+  --shadow-deep: 0 20px 50px -30px rgba(20, 25, 40, 0.24);
+}
+
+*,
+*::before,
+*::after {
+  animation: none !important;
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+h1,
+h2,
+h3,
+.big-money input,
+.mini-value,
+.single-stat strong,
+.compare-amount,
+.reverse-result-value {
+  font-family: var(--sans);
+  letter-spacing: -0.02em;
+}
+
+button,
+input,
+select {
+  font-family: var(--sans);
+}
+
+/* Header */
+
+.hero {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 26px 24px 10px;
+}
+
+.hero-seal,
+.eyebrow {
+  display: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #7d6cff, #5849df);
+  box-shadow: 0 8px 20px -10px rgba(91, 78, 224, 0.7);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.brand-copy {
+  min-width: 0;
+}
+
+h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.lede {
+  max-width: none;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.meta-chip {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Page and sections */
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
+
+.section {
+  margin-top: 28px;
+}
+
+.section-head {
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.section-head > div {
+  gap: 0;
+}
+
+.section-index {
+  display: none;
+}
+
+.section-head h2 {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.section-aside {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Controls */
+
+.control-deck {
+  position: sticky;
+  top: 10px;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+}
+
+.control-group {
+  gap: 9px;
+}
+
+.control-label {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.segmented {
+  padding: 3px;
+  border-radius: 10px;
+  background: #f1f2f7;
+}
+
+.segmented button {
+  padding: 7px 12px;
+  border-radius: 8px;
+  color: #73798b;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.segmented button:hover {
+  color: var(--ink);
+}
+
+.segmented button.is-active {
+  background: #fff;
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgba(20, 25, 40, 0.1);
+}
+
+.segmented--soft button.is-active {
+  background: var(--success-soft);
+  color: var(--success);
+  box-shadow: inset 0 0 0 1px rgba(15, 159, 110, 0.35);
+}
+
+.control-select {
+  height: 34px;
+  max-width: 160px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background-color: #fff;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.control-note {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.add-scheme {
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+}
+
+.add-scheme:hover {
+  background: var(--accent-2);
+}
+
+/* Scheme cards */
+
+.scheme-grid {
+  gap: 12px;
+}
+
+.scheme-card {
+  --card-accent: var(--accent);
+  --card-soft: var(--accent-soft);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.scheme-card::before {
+  display: none;
+}
+
+.scheme-card[data-index="1"] {
+  --card-accent: #0f9f6e;
+  --card-soft: #e8f8f1;
+}
+
+.scheme-card[data-index="2"] {
+  --card-accent: #3b82f6;
+  --card-soft: #eaf2ff;
+}
+
+.card-head {
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.scheme-badge {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--card-soft);
+  color: var(--card-accent);
+  font-size: 11px;
+}
+
+.scheme-name {
+  border-bottom: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.scheme-name:hover {
+  border-bottom-color: transparent;
+}
+
+.icon-button {
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.salary-panel {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.salary-panel::after {
+  display: none;
+}
+
+body.mode-reverse .salary-panel {
+  border-color: #dcd8ff;
+  background: #f7f6ff;
+}
+
+.panel-label {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.panel-unit {
+  color: #a0a6b5;
+  font-size: 10px;
+}
+
+.big-money {
+  margin-top: 4px;
+}
+
+.big-money .currency {
+  color: var(--card-accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.big-money input {
+  color: var(--ink);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.salary-hint {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.salary-hint strong {
+  color: var(--ink-soft);
+}
+
+/* Fields */
+
+.field {
+  margin-top: 12px;
+}
+
+.label-row {
+  margin-bottom: 5px;
+}
+
+.field label,
+.label-row > label,
+.line-field > label,
+.field .field-label {
+  color: #666d80;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.tiny {
+  color: #a0a6b5;
+  font-size: 9.5px;
+}
+
+.text-input,
+.select-input {
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.text-input:focus,
+.select-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.city-note {
+  color: #9aa0af;
+  font-size: 9.5px;
+}
+
+.city-note.is-warn {
+  color: var(--danger);
+}
+
+.auto-chip {
+  border-radius: 5px;
+  background: #f1f2f7;
+  color: #73798b;
+  font-size: 9px;
+}
+
+.link-button {
+  color: var(--accent);
+  font-size: 9.5px;
+}
+
+.line-field {
+  margin-top: 10px;
+}
+
+.line-field > label span {
+  color: #a0a6b5;
+  font-size: 9px;
+}
+
+.inline-money {
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.inline-money:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.inline-money span {
+  color: #a0a6b5;
+}
+
+.inline-money input {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Fund ratios */
+
+.fund-block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.ratio-label {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.ratio-chips {
+  gap: 4px;
+}
+
+.ratio-chip {
+  width: 32px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: #73798b;
+  font-size: 10.5px;
+}
+
+.ratio-chip:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.ratio-chip.is-active {
+  border-color: var(--card-accent);
+  background: var(--card-accent);
+  color: #fff;
+}
+
+/* Deductions */
+
+.deduct-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.deduct-box summary {
+  color: var(--ink-soft);
+  font-size: 11.5px;
+}
+
+.deduct-total {
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.deduct-body {
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.deduct-row {
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.deduct-row em {
+  color: #a0a6b5;
+  font-size: 9px;
+}
+
+.deduct-sub {
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.deduct-sub select {
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 10.5px;
+}
+
+.mini-seg {
+  border-radius: 8px;
+  background: #f1f2f7;
+}
+
+.mini-seg button {
+  padding: 5px 9px;
+  border-radius: 6px;
+  color: #73798b;
+  font-size: 9.5px;
+}
+
+.mini-seg button.is-active {
+  background: #fff;
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgba(20, 25, 40, 0.1);
+}
+
+.stepper button {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.stepper strong {
+  font-size: 10.5px;
+}
+
+.check-label input {
+  accent-color: var(--accent);
+}
+
+/* Custom city panel */
+
+.custom-panel {
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.custom-head {
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+
+.custom-grid label {
+  color: var(--muted);
+  font-size: 8.5px;
+}
+
+.custom-grid input,
+.rate-line input {
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 10px;
+}
+
+/* Mini summary in comparison mode */
+
+.mini-result {
+  padding: 12px;
+  border: 1px solid #e4e0ff;
+  border-radius: 12px;
+  background: #f6f5ff;
+  color: var(--ink);
+}
+
+.mini-result::after {
+  display: none;
+}
+
+.mini-label {
+  color: #858aa0;
+  font-size: 8px;
+  letter-spacing: 0.05em;
+}
+
+.mini-tag {
+  border: 1px solid #ded9ff;
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 7.5px;
+}
+
+.mini-value {
+  color: var(--ink);
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.mini-value .cny {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.mini-grid {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e8e4ff;
+}
+
+.mini-grid span {
+  color: #858aa0;
+  font-size: 8.5px;
+}
+
+.mini-grid b {
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+/* Comparison cards */
+
+.compare-section {
+  overflow: visible;
+  margin-top: 28px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.compare-section::before {
+  display: none;
+}
+
+.compare-section .section-head {
+  border-bottom-color: var(--line);
+}
+
+.compare-section .section-head h2 {
+  color: var(--ink);
+}
+
+.compare-section .section-aside {
+  color: var(--muted);
+}
+
+.compare-foot {
+  margin-top: 12px;
+  color: #9aa0af;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.compare-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.compare-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.compare-card.is-highlight {
+  border-color: #ddd6ff;
+  background: #f5f3ff;
+}
+
+.compare-card-head {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.compare-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.compare-title {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.compare-scope {
+  color: #9aa0af;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.compare-side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.diff-badge {
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.compare-delta {
+  color: #8b91a3;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.compare-values {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.compare-cards.schemes-2 .compare-values {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.compare-cards.schemes-3 .compare-values {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.compare-scheme {
+  min-width: 0;
+}
+
+.compare-name {
+  display: block;
+  overflow: hidden;
+  color: #8b91a3;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.compare-amount {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.compare-cards.schemes-3 .compare-amount {
+  font-size: 18px;
+}
+
+.compare-card.is-highlight .compare-amount {
+  color: var(--accent);
+}
+
+.compare-note {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #f0f1f5;
+  color: #9aa0af;
+  font-size: 9.5px;
+  line-height: 1.55;
+}
+
+.compare-card.is-highlight .compare-note {
+  border-top-color: #e6e1ff;
+  color: #8b84a8;
+}
+
+/* Single result */
+
+.single-hero {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+
+.single-hero::after {
+  display: none;
+}
+
+.single-kicker {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.single-sub {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.single-sub b {
+  color: var(--ink);
+}
+
+.ghost-button {
+  border: 1px solid #ded9ff;
+  border-radius: 9px;
+  background: #f7f6ff;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.ghost-button:hover {
+  border-color: #cfc8ff;
+  background: var(--accent-soft);
+}
+
+.single-stats {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.single-stat {
+  min-width: 0;
+  padding: 14px;
+  border-left: 1px solid var(--line);
+}
+
+.single-stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.single-stat span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.single-stat strong {
+  margin-top: 2px;
+  color: var(--ink);
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.single-stat small {
+  color: #a0a6b5;
+  font-size: 9px;
+}
+
+.single-stat.is-primary strong {
+  color: var(--success);
+}
+
+.single-verify {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.single-verify b {
+  color: var(--ink);
+}
+
+.reverse-result {
+  margin-top: 12px;
+  padding: 16px 18px;
+  border: 1px solid #bce7d6;
+  border-radius: 14px;
+  background: var(--success-soft);
+}
+
+.reverse-result-label {
+  color: #477a68;
+  font-size: 11px;
+}
+
+.reverse-result-value {
+  margin-top: 4px;
+  color: #0b7a58;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.reverse-result-value span {
+  margin-right: 2px;
+  font-size: 20px;
+}
+
+.reverse-result-value small {
+  margin-left: 4px;
+  color: #5b8f7c;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.reverse-result p {
+  margin: 8px 0 0;
+  color: #477a68;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.single-detail-grid {
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.single-detail-card {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.single-detail-card h3 {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+
+.single-row {
+  padding: 7px 0;
+  border-bottom: 1px solid #f0f1f5;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.single-row span {
+  color: var(--muted);
+}
+
+.single-row b {
+  color: var(--ink);
+  font-size: 11.5px;
+}
+
+.single-row.is-total {
+  border-top: 1px solid var(--line);
+}
+
+.single-row.is-total span,
+.single-row.is-total b {
+  color: var(--ink);
+}
+
+.single-row.is-net b {
+  color: var(--success);
+}
+
+/* Detail table */
+
+.table-shell {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.salary-table thead th {
+  border-bottom: 1px solid var(--line);
+  background: #f7f8fb;
+  color: var(--muted);
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.salary-table thead th:first-child {
+  background: #f7f8fb;
+  color: var(--muted);
+}
+
+.salary-table th.row-label {
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.salary-table td {
+  border-bottom: 1px solid #f0f1f5;
+  color: var(--ink);
+  font-size: 11.5px;
+}
+
+.salary-table tr.group th,
+.salary-table tr.group td {
+  border-color: var(--line);
+  background: #f7f8fb;
+  color: var(--accent);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.salary-table tbody tr:hover td,
+.salary-table tbody tr:hover th.row-label {
+  background: #fafbff;
+}
+
+.salary-table td.emphasis {
+  color: var(--ink);
+}
+
+.salary-table td.net {
+  color: var(--success);
+}
+
+.salary-table th.row-label .row-note {
+  color: #a0a6b5;
+}
+
+.salary-table thead .scheme-th {
+  color: var(--ink);
+}
+
+.mobile-hint {
+  color: var(--muted);
+}
+
+.section-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.clear-all {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.clear-all:hover {
+  border-color: #cfc8ff;
+  background: #f7f6ff;
+  color: var(--accent);
+}
+
+/* Monthly chart */
+
+.chart-card {
+  margin-top: 16px;
+  padding: 16px 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.chart-title strong {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chart-title span {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.chart-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.legend {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.line-dot {
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.tax-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: rgba(245, 158, 11, 0.3);
+}
+
+.chart-range {
+  margin-left: auto;
+  color: #9aa0af;
+  white-space: nowrap;
+}
+
+.chart-plot {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.chart-y {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 64px;
+  color: #9aa0af;
+  font-size: 9px;
+  line-height: 1;
+  text-align: right;
+}
+
+.chart-area {
+  position: relative;
+  flex: 1;
+  height: 150px;
+  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(to top, transparent 0 36px, #f1f2f7 36px 37px);
+}
+
+.chart-area svg {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart-area polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-bars {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  height: 38%;
+  pointer-events: none;
+}
+
+.chart-bar {
+  flex: 1;
+  min-width: 0;
+  border-radius: 3px 3px 0 0;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.chart-dots {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.chart-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  cursor: default;
+  pointer-events: auto;
+}
+
+.chart-dot:hover {
+  width: 9px;
+  height: 9px;
+}
+
+.chart-x {
+  display: grid;
+  grid-template-columns: repeat(var(--chart-n, 12), 1fr);
+  gap: 4px;
+  margin-top: 6px;
+  padding-left: 72px;
+  color: #a0a6b5;
+  font-size: 8px;
+  text-align: center;
+}
+
+.chart-x span {
+  white-space: nowrap;
+}
+
+.chart-tax-note {
+  margin: 4px 0 0;
+  padding-left: 72px;
+  color: #a0a6b5;
+  font-size: 8px;
+}
+
+/* Process */
+
+.process-section {
+  padding: 0 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.process-summary {
+  padding: 18px 0 12px;
+}
+
+.process-tab {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.process-tab.is-active {
+  border-color: #d8d2ff;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.process-tab.is-active .dot {
+  background: var(--accent);
+}
+
+.param-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.param-card h3 {
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.param-list dt {
+  color: var(--muted);
+}
+
+.param-list dd {
+  color: var(--ink-soft);
+}
+
+.param-note {
+  border-top-color: var(--line);
+  color: var(--muted);
+}
+
+.small-table th {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.small-table td {
+  border-color: #f0f1f5;
+  color: var(--ink-soft);
+}
+
+.small-table tr.total td {
+  color: var(--ink);
+}
+
+.monthly-table th {
+  border-color: var(--line);
+  background: #f7f8fb;
+  color: var(--muted);
+}
+
+.monthly-table td {
+  border-color: #f0f1f5;
+  color: var(--ink-soft);
+}
+
+.monthly-table td:first-child {
+  background: #fff;
+  color: var(--ink);
+}
+
+.monthly-table tbody tr:hover td,
+.monthly-table tbody tr:hover td:first-child {
+  background: #fafbff;
+}
+
+.monthly-table tbody tr.is-final td,
+.monthly-table tbody tr.is-final td:first-child {
+  background: #f4f2ff;
+}
+
+.tax-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.tax-table th {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.tax-table td {
+  border-color: #f0f1f5;
+  color: var(--ink-soft);
+}
+
+.tax-table tr.is-current td {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.bonus-check {
+  border-top-color: var(--line);
+  color: var(--muted);
+}
+
+.bonus-check strong {
+  color: var(--accent);
+}
+
+.data-note {
+  color: var(--muted);
+}
+
+/* Footer */
+
+.disclaimer {
+  margin-top: 32px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: #9aa0af;
+  font-size: 10px;
+}
+
+.disclaimer strong {
+  color: var(--muted);
+}
+
+.footer {
+  color: #a9aebc;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+/* Responsive theme */
+
+@media (max-width: 1080px) {
+  .control-deck {
+    position: static;
+  }
+
+  .compare-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero-inner {
+    align-items: flex-start;
+    padding: 18px 16px 8px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 18px;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+
+  .lede {
+    margin-top: 2px;
+    font-size: 11px;
+  }
+
+  .hero-meta {
+    display: none;
+  }
+
+  .page {
+    padding: 0 16px 36px;
+  }
+
+  .control-deck {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .control-group {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .control-label {
+    min-width: 46px;
+  }
+
+  .segmented {
+    flex: 1;
+  }
+
+  .segmented button {
+    flex: 1;
+    padding: 9px 8px;
+    font-size: 11px;
+  }
+
+  .control-select {
+    flex: 1;
+    max-width: none;
+    height: 38px;
+  }
+
+  .add-scheme {
+    width: 100%;
+    padding: 10px;
+  }
+
+  .section {
+    margin-top: 22px;
+  }
+
+  .section-head {
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .section-head h2 {
+    font-size: 17px;
+  }
+
+  .scheme-card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .big-money input {
+    font-size: 32px;
+  }
+
+  .control-label {
+    font-size: 11px;
+  }
+
+  .segmented button {
+    font-size: 12px;
+  }
+
+  .field label,
+  .label-row > label,
+  .line-field > label,
+  .field .field-label {
+    font-size: 12px;
+  }
+
+  .panel-label {
+    font-size: 12px;
+  }
+
+  .salary-hint {
+    font-size: 11px;
+  }
+
+  .city-note {
+    font-size: 10px;
+  }
+
+  .ratio-label {
+    font-size: 11px;
+  }
+
+  .ratio-chip {
+    font-size: 11px;
+  }
+
+  .deduct-box summary {
+    font-size: 12px;
+  }
+
+  .deduct-row {
+    font-size: 11.5px;
+  }
+
+  .deduct-total {
+    font-size: 10px;
+  }
+
+  .compare-title {
+    font-size: 15px;
+  }
+
+  .compare-name {
+    font-size: 12px;
+  }
+
+  .compare-note {
+    font-size: 10px;
+  }
+
+  .text-input,
+  .select-input {
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .inline-money {
+    height: 40px;
+  }
+
+  .inline-money input {
+    font-size: 14px;
+  }
+
+  .ratio-chip {
+    height: 30px;
+  }
+
+  .compare-card {
+    padding: 15px;
+  }
+
+  .compare-amount {
+    font-size: 28px;
+  }
+
+  .compare-cards.schemes-3 .compare-amount {
+    font-size: 18px;
+  }
+
+  .single-hero {
+    padding: 16px;
+  }
+
+  .single-stats {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 14px;
+  }
+
+  .single-stat {
+    padding: 11px 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .single-stat:first-child {
+    padding-left: 0;
+  }
+
+  .single-stat:nth-child(2n) {
+    padding-left: 14px;
+  }
+
+  .single-stat:nth-child(2n + 1) {
+    padding-right: 14px;
+    border-right: 1px solid var(--line);
+  }
+
+  .single-stat:nth-child(-n + 2) {
+    border-top: 0;
+  }
+
+  .single-stat strong {
+    font-size: 24px;
+  }
+
+  .reverse-result {
+    padding: 15px;
+  }
+
+  .reverse-result-value {
+    font-size: 32px;
+  }
+
+  .single-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .single-detail-card {
+    padding: 14px;
+  }
+
+  .single-row {
+    font-size: 11px;
+  }
+
+  .single-row b {
+    font-size: 12px;
+  }
+
+  .process-section {
+    padding: 0 14px 16px;
+  }
+
+  .section-tools {
+    gap: 8px;
+  }
+
+  .clear-all {
+    padding: 6px 9px;
+    font-size: 10.5px;
+  }
+
+  .chart-card {
+    padding: 14px;
+  }
+
+  .chart-y {
+    width: 52px;
+    font-size: 8.5px;
+  }
+
+  .chart-area {
+    height: 130px;
+  }
+
+  .chart-range {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .chart-x {
+    gap: 2px;
+    padding-left: 60px;
+    font-size: 8px;
+  }
+
+  .chart-tax-note {
+    padding-left: 60px;
+  }
+
+  .footer {
+    padding: 0 16px 28px;
+  }
+}
+
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">薪</span>
+        <div class="brand-copy">
+          <h1>薪资计算器</h1>
+          <p class="lede">税前税后双向换算 · 五险一金 · 年终奖 · 方案对比</p>
+        </div>
+      </div>
+      <div class="hero-meta" aria-label="版本与说明">
+        <span class="meta-chip">2026 参考</span>
+        <span class="meta-chip">本地计算</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="control-deck" aria-label="计算设置">
+      <div class="control-group">
+        <span class="control-label">计算方向</span>
+        <div class="segmented" id="modeSwitch" role="group" aria-label="计算方向">
+          <button type="button" data-mode="forward" class="is-active" aria-pressed="true">税前 → 税后</button>
+          <button type="button" data-mode="reverse" aria-pressed="false">税后 → 税前</button>
+        </div>
+      </div>
+      <div class="control-group basis-group" id="basisGroup" hidden>
+        <span class="control-label">反推口径</span>
+        <div class="segmented segmented--soft" id="basisSwitch" role="group" aria-label="反推口径">
+          <button type="button" data-basis="cash" class="is-active" aria-pressed="true">打卡现金</button>
+          <button type="button" data-basis="withFund" aria-pressed="false">含双边公积金</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <span class="control-label">视图</span>
+        <div class="segmented" id="viewSwitch" role="group" aria-label="查看方式">
+          <button type="button" data-view="single" aria-pressed="false">单方案</button>
+          <button type="button" data-view="compare" class="is-active" aria-pressed="true">对比</button>
+        </div>
+      </div>
+      <div class="control-group single-only" id="singleSchemeGroup" hidden>
+        <span class="control-label">方案</span>
+        <select class="control-select" id="singleSchemeSelect" aria-label="选择单方案"></select>
+      </div>
+      <span class="control-spacer" aria-hidden="true"></span>
+      <p class="control-note" id="modeNote">输入税前月薪，自动计算第 12 个月与全年到手。</p>
+      <button type="button" class="add-scheme" id="addScheme">＋ 添加方案</button>
+    </section>
+
+    <section class="section" id="schemeSection" aria-labelledby="schemeHeading">
+      <div class="section-head">
+        <div>
+          <span class="section-index">01</span>
+          <h2 id="schemeHeading">方案输入</h2>
+        </div>
+        <div class="section-tools">
+          <p class="section-aside" id="schemeAside">最多 3 个方案 · 任何改动即时重算</p>
+          <button type="button" class="clear-all" id="clearAll">清零</button>
+        </div>
+      </div>
+      <div class="scheme-grid" id="schemeGrid" data-count="2"></div>
+    </section>
+
+    <section class="section single-result-section" id="singleResultSection" aria-labelledby="singleResultHeading" hidden>
+      <div class="section-head">
+        <div>
+          <span class="section-index">02</span>
+          <h2 id="singleResultHeading">计算结果</h2>
+        </div>
+        <p class="section-aside">单方案 · 第 12 个月与全年</p>
+      </div>
+      <div id="singleResult"></div>
+    </section>
+
+    <section class="section compare-section" id="compareSection" aria-labelledby="compareHeading">
+      <div class="section-head section-head--light">
+        <div>
+          <span class="section-index">02</span>
+          <h2 id="compareHeading">核心对比</h2>
+        </div>
+        <p class="section-aside">月到手 / 年到手 / 公司成本</p>
+      </div>
+      <div id="coreCompare"></div>
+      <p class="compare-foot" id="compareFoot"></p>
+    </section>
+
+    <section class="section" id="detailSection" aria-labelledby="detailHeading">
+      <div class="section-head">
+        <div>
+          <span class="section-index">03</span>
+          <h2 id="detailHeading">对比明细</h2>
+        </div>
+        <p class="section-aside">同一口径横向摊开</p>
+      </div>
+      <p class="mobile-hint">表格可左右滑动查看全部方案 →</p>
+      <div class="table-shell" id="detailCompare"></div>
+    </section>
+
+    <details class="section process-section" id="processSection">
+      <summary class="section-head process-summary">
+        <div>
+          <span class="section-index" id="processIndex">04</span>
+          <h2>计算过程</h2>
+        </div>
+        <p class="section-aside">城市参数 · 逐月累计预扣 · 税率表 <span class="chev" aria-hidden="true">⌄</span></p>
+      </summary>
+      <div class="process-body">
+        <div class="process-tabs" id="processTabs" role="tablist" aria-label="选择方案查看计算过程"></div>
+        <div id="processBody"></div>
+      </div>
+    </details>
+
+    <section class="disclaimer" aria-label="计算说明">
+      <p><strong>说明</strong> 社保、公积金比例与基数为 2026 年度公开口径整理，个税按累计预扣预缴法估算；结果仅供比较参考，实际以各地最新政策、单位申报基数与税务口径为准。金额展示可能按分四舍五入。</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>SALARY CALCULATOR</span>
+    <span>所有计算在浏览器本地完成，不上传任何数据</span>
+  </footer>
+
+  <script>
+/*
+ * 薪资计算引擎（纯函数，无 DOM 依赖）
+ * 参数口径：2026 年度公开数据整理，仅供估算。
+ */
+(function (global) {
+  'use strict';
+
+  var BASIC_DEDUCTION = 5000;
+
+  var TAX_TABLE = [
+    { limit: 36000, rate: 0.03, deduction: 0 },
+    { limit: 144000, rate: 0.10, deduction: 2520 },
+    { limit: 300000, rate: 0.20, deduction: 16920 },
+    { limit: 420000, rate: 0.25, deduction: 31920 },
+    { limit: 660000, rate: 0.30, deduction: 52920 },
+    { limit: 960000, rate: 0.35, deduction: 85920 },
+    { limit: Infinity, rate: 0.45, deduction: 181920 }
+  ];
+
+  var BONUS_TABLE = [
+    { limit: 3000, rate: 0.03, deduction: 0 },
+    { limit: 12000, rate: 0.10, deduction: 210 },
+    { limit: 25000, rate: 0.20, deduction: 1410 },
+    { limit: 35000, rate: 0.25, deduction: 2660 },
+    { limit: 55000, rate: 0.30, deduction: 4410 },
+    { limit: 80000, rate: 0.35, deduction: 7160 },
+    { limit: Infinity, rate: 0.45, deduction: 15160 }
+  ];
+
+  // 2026 年度参考口径。社保基数与公积金基数、比例均可手动覆盖。
+  var CITIES = {
+    beijing: {
+      name: '北京',
+      social: { lower: 7270, upper: 36348 },
+      fund: { lower: 2540, upper: 36348 },
+      rates: {
+        pension: { personal: 8, company: 16 },
+        medical: { personal: 2, company: 9.8, personalFixed: 3 },
+        unemployment: { personal: 0.5, company: 0.5 },
+        injury: { personal: 0, company: 0.4 }
+      },
+      rentAmount: 1500,
+      rentTier: '一类 · 直辖市',
+      note: '社保年度 2026-07 起；个人医疗另含大额互助 3 元/月'
+    },
+    shanghai: {
+      name: '上海',
+      social: { lower: 7546, upper: 37731 },
+      fund: { lower: 2740, upper: 37731 },
+      rates: {
+        pension: { personal: 8, company: 16 },
+        medical: { personal: 2, company: 9 },
+        unemployment: { personal: 0.5, company: 0.5 },
+        injury: { personal: 0, company: 0.26 }
+      },
+      rentAmount: 1500,
+      rentTier: '一类 · 直辖市',
+      note: '单位医疗 9% 含生育；上海公积金标准区间为 5%–7%，本工具统一开放 5%–12% 便于测算'
+    },
+    shenzhen: {
+      name: '深圳',
+      social: { lower: 5521, upper: 27603 },
+      fund: { lower: 2520, upper: 48471 },
+      rates: {
+        pension: { personal: 8, company: 16 },
+        medical: { personal: 2, company: 6.5 },
+        unemployment: { personal: 0.3, company: 0.7 },
+        injury: { personal: 0, company: 0.4 }
+      },
+      rentAmount: 1500,
+      rentTier: '一类 · 计划单列市',
+      note: '养老基数 5521–27603；医保一档另有 6727–33633 口径，此处按养老基数统一估算'
+    },
+    guangzhou: {
+      name: '广州',
+      social: { lower: 5521, upper: 27603 },
+      fund: { lower: 2680, upper: 41697 },
+      rates: {
+        pension: { personal: 8, company: 16 },
+        medical: { personal: 2, company: 7 },
+        unemployment: { personal: 0.2, company: 0.8 },
+        injury: { personal: 0, company: 0.2 }
+      },
+      rentAmount: 1500,
+      rentTier: '一类 · 省会',
+      note: '医保单位比例含生育估算；公积金下限 2026-09 起执行 2680 元'
+    },
+    hangzhou: {
+      name: '杭州',
+      social: { lower: 5122, upper: 25611 },
+      fund: { lower: 2660, upper: 42151 },
+      rates: {
+        pension: { personal: 8, company: 14 },
+        medical: { personal: 2, company: 9.9 },
+        unemployment: { personal: 0.5, company: 0.5 },
+        injury: { personal: 0, company: 0.4 }
+      },
+      rentAmount: 1500,
+      rentTier: '一类 · 省会',
+      note: '养老单位比例按浙江 14% 口径；公积金市区下限 2660 元'
+    },
+    nanjing: {
+      name: '南京',
+      social: { lower: 5025, upper: 25127 },
+      fund: { lower: 2660, upper: 42400 },
+      rates: {
+        pension: { personal: 8, company: 16 },
+        medical: { personal: 2, company: 7.8, personalFixed: 10 },
+        unemployment: { personal: 0.5, company: 0.5 },
+        injury: { personal: 0, company: 0.4 }
+      },
+      rentAmount: 1500,
+      rentTier: '一类 · 省会',
+      note: '个人医疗另含大病保险 10 元/月；公积金上限 42400 元'
+    },
+    suzhou: {
+      name: '苏州',
+      social: { lower: 5025, upper: 25127 },
+      fund: { lower: 5025, upper: 40600 },
+      rates: {
+        pension: { personal: 8, company: 16 },
+        medical: { personal: 2, company: 8 },
+        unemployment: { personal: 0.5, company: 0.5 },
+        injury: { personal: 0, company: 0.4 }
+      },
+      rentAmount: 1100,
+      rentTier: '二类 · 市区人口超 100 万',
+      note: '公积金下限与社保最低基数一致，为 5025 元；租房扣除按二类 1100 元参考'
+    },
+    chengdu: {
+      name: '成都',
+      social: { lower: 4699, upper: 23493 },
+      fund: { lower: 2330, upper: 32969 },
+      rates: {
+        pension: { personal: 8, company: 16 },
+        medical: { personal: 2, company: 8.5 },
+        unemployment: { personal: 0.4, company: 0.6 },
+        injury: { personal: 0, company: 0.4 }
+      },
+      rentAmount: 1500,
+      rentTier: '一类 · 省会',
+      note: '公积金中心城区下限 2330 元；上限 32969 元'
+    },
+    wuhan: {
+      name: '武汉',
+      social: { lower: 4552, upper: 22761 },
+      fund: { lower: 2400, upper: 36072.25 },
+      rates: {
+        pension: { personal: 8, company: 16 },
+        medical: { personal: 2, company: 8 },
+        unemployment: { personal: 0.3, company: 0.7 },
+        injury: { personal: 0, company: 0.4 }
+      },
+      rentAmount: 1500,
+      rentTier: '一类 · 省会',
+      note: '社保年度 2026-10 起；公积金上限 36072.25 元'
+    },
+    xian: {
+      name: '西安',
+      social: { lower: 4737, upper: 23685 },
+      fund: { lower: 2376, upper: 32726 },
+      rates: {
+        pension: { personal: 8, company: 16 },
+        medical: { personal: 2, company: 8 },
+        unemployment: { personal: 0.3, company: 0.7 },
+        injury: { personal: 0, company: 0.4 }
+      },
+      rentAmount: 1500,
+      rentTier: '一类 · 省会',
+      note: '公积金主城区下限 2376 元；上限 32726 元'
+    },
+    tianjin: {
+      name: '天津',
+      social: { lower: 5180, upper: 25902 },
+      fund: { lower: 2510, upper: 28917 },
+      rates: {
+        pension: { personal: 8, company: 16 },
+        medical: { personal: 2, company: 10 },
+        unemployment: { personal: 0.5, company: 0.5 },
+        injury: { personal: 0, company: 0.4 }
+      },
+      rentAmount: 1500,
+      rentTier: '一类 · 直辖市',
+      note: '社保年度 2026-09 起；公积金上限 28917 元'
+    },
+    chongqing: {
+      name: '重庆',
+      social: { lower: 4553, upper: 22765 },
+      fund: { lower: 2100, upper: 22765 },
+      rates: {
+        pension: { personal: 8, company: 16 },
+        medical: { personal: 2, company: 8.5 },
+        unemployment: { personal: 0.5, company: 0.5 },
+        injury: { personal: 0, company: 0.4 }
+      },
+      rentAmount: 1500,
+      rentTier: '一类 · 直辖市',
+      note: '公积金上限暂按社保上限参考，可在自定义中修改'
+    },
+    custom: {
+      name: '自定义',
+      social: { lower: 4000, upper: 30000 },
+      fund: { lower: 2000, upper: 30000 },
+      rates: {
+        pension: { personal: 8, company: 16 },
+        medical: { personal: 2, company: 8 },
+        unemployment: { personal: 0.5, company: 0.5 },
+        injury: { personal: 0, company: 0.4 }
+      },
+      rentAmount: 1500,
+      rentTier: '一类 · 默认',
+      note: '自定义参数仅对本方案生效'
+    }
+  };
+
+  function round2(value) {
+    return Math.round((value + Number.EPSILON) * 100) / 100;
+  }
+
+  function clamp(value, lower, upper) {
+    return Math.min(Math.max(value, lower), upper);
+  }
+
+  function resolveCity(scheme) {
+    if (scheme.city === 'custom') {
+      var c = scheme.custom || {};
+      var base = CITIES.custom;
+      return {
+        key: 'custom',
+        name: '自定义',
+        social: {
+          lower: numberOr(c.socialLower, base.social.lower),
+          upper: numberOr(c.socialUpper, base.social.upper)
+        },
+        fund: {
+          lower: numberOr(c.fundLower, base.fund.lower),
+          upper: numberOr(c.fundUpper, base.fund.upper)
+        },
+        rates: {
+          pension: {
+            personal: numberOr(c.pensionPersonal, 8),
+            company: numberOr(c.pensionCompany, 16)
+          },
+          medical: {
+            personal: numberOr(c.medicalPersonal, 2),
+            company: numberOr(c.medicalCompany, 8)
+          },
+          unemployment: {
+            personal: numberOr(c.unemploymentPersonal, 0.5),
+            company: numberOr(c.unemploymentCompany, 0.5)
+          },
+          injury: {
+            personal: numberOr(c.injuryPersonal, 0),
+            company: numberOr(c.injuryCompany, 0.4)
+          }
+        },
+        rentAmount: numberOr(c.rentAmount, 1500),
+        rentTier: '自定义 · 默认档',
+        note: '自定义参数仅对本方案生效',
+        custom: true
+      };
+    }
+    var city = CITIES[scheme.city] || CITIES.beijing;
+    return {
+      key: scheme.city,
+      name: city.name,
+      social: { lower: city.social.lower, upper: city.social.upper },
+      fund: { lower: city.fund.lower, upper: city.fund.upper },
+      rates: city.rates,
+      rentAmount: city.rentAmount,
+      rentTier: city.rentTier,
+      note: city.note
+    };
+  }
+
+  function numberOr(value, fallback) {
+    if (value === null || value === undefined || value === '') return fallback;
+    var n = Number(value);
+    return isFinite(n) ? n : fallback;
+  }
+
+  function specialDeductions(scheme, city) {
+    var resolved = city || resolveCity(scheme);
+    var housing = 0;
+    if (scheme.housing === 'rent') {
+      housing = Math.max(0, numberOr(scheme.rentAmount, resolved.rentAmount));
+    } else if (scheme.housing === 'mortgage') {
+      housing = 1000;
+    }
+    var childCount = Math.max(0, Math.floor(numberOr(scheme.children, 0)));
+    var children = childCount * 2000;
+    var elderly = 0;
+    if (scheme.elderly === 'only') {
+      elderly = 3000;
+    } else if (scheme.elderly === 'shared') {
+      elderly = clamp(numberOr(scheme.elderlyShare, 1500), 0, 1500);
+    }
+    var continuing = scheme.continuing ? 400 : 0;
+    var other = Math.max(0, numberOr(scheme.other, 0));
+    return {
+      housing: round2(housing),
+      children: round2(children),
+      elderly: round2(elderly),
+      continuing: round2(continuing),
+      other: round2(other),
+      total: round2(housing + children + elderly + continuing + other),
+      childCount: childCount
+    };
+  }
+
+  function bracketFor(amount, table) {
+    for (var i = 0; i < table.length; i += 1) {
+      if (amount <= table[i].limit) return table[i];
+    }
+    return table[table.length - 1];
+  }
+
+  function bonusDetail(bonus) {
+    var amount = Math.max(0, numberOr(bonus, 0));
+    if (amount <= 0) {
+      return {
+        amount: 0,
+        monthlyEquivalent: 0,
+        rate: 0,
+        deduction: 0,
+        tax: 0,
+        net: 0
+      };
+    }
+    var monthly = amount / 12;
+    var bracket = bracketFor(monthly, BONUS_TABLE);
+    var tax = Math.max(0, round2(amount * bracket.rate - bracket.deduction));
+    return {
+      amount: round2(amount),
+      monthlyEquivalent: round2(monthly),
+      rate: bracket.rate,
+      deduction: bracket.deduction,
+      tax: tax,
+      net: round2(amount - tax),
+      bracketLimit: bracket.limit
+    };
+  }
+
+  function computeAtGross(scheme, grossInput) {
+    var gross = Math.max(0, numberOr(grossInput, 0));
+    var city = resolveCity(scheme);
+    var special = specialDeductions(scheme, city);
+    var fundRatioPersonal = clamp(numberOr(scheme.fundPersonal, 12), 0, 100);
+    var fundRatioCompany = clamp(numberOr(scheme.fundCompany, 12), 0, 100);
+
+    var socialBase;
+    var fundBase;
+    if (gross <= 0) {
+      socialBase = 0;
+      fundBase = 0;
+    } else {
+      socialBase = scheme.socialBaseOverride == null
+        ? clamp(gross, city.social.lower, city.social.upper)
+        : clamp(numberOr(scheme.socialBaseOverride, gross), city.social.lower, city.social.upper);
+      fundBase = scheme.fundBaseOverride == null
+        ? clamp(gross, city.fund.lower, city.fund.upper)
+        : clamp(numberOr(scheme.fundBaseOverride, gross), city.fund.lower, city.fund.upper);
+    }
+
+    var r = city.rates;
+    var personal = {
+      pension: round2(socialBase * r.pension.personal / 100),
+      medical: round2(socialBase * r.medical.personal / 100 + (socialBase > 0 ? numberOr(r.medical.personalFixed, 0) : 0)),
+      unemployment: round2(socialBase * r.unemployment.personal / 100),
+      injury: round2(socialBase * r.injury.personal / 100)
+    };
+    personal.social = round2(personal.pension + personal.medical + personal.unemployment + personal.injury);
+    personal.fund = round2(fundBase * fundRatioPersonal / 100);
+    personal.total = round2(personal.social + personal.fund);
+
+    var company = {
+      pension: round2(socialBase * r.pension.company / 100),
+      medical: round2(socialBase * r.medical.company / 100),
+      unemployment: round2(socialBase * r.unemployment.company / 100),
+      injury: round2(socialBase * r.injury.company / 100)
+    };
+    company.social = round2(company.pension + company.medical + company.unemployment + company.injury);
+    company.fund = round2(fundBase * fundRatioCompany / 100);
+    company.total = round2(company.social + company.fund);
+
+    var monthlyDeduction = round2(personal.social + personal.fund + BASIC_DEDUCTION + special.total);
+    var schedule = [];
+    var cumulativeIncome = 0;
+    var cumulativeDeduction = 0;
+    var cumulativeTax = 0;
+
+    for (var month = 1; month <= 12; month += 1) {
+      cumulativeIncome = round2(cumulativeIncome + gross);
+      cumulativeDeduction = round2(cumulativeDeduction + monthlyDeduction);
+      var taxable = Math.max(0, round2(cumulativeIncome - cumulativeDeduction));
+      var bracket = bracketFor(taxable, TAX_TABLE);
+      var due = Math.max(0, round2(taxable * bracket.rate - bracket.deduction));
+      var tax = Math.max(0, round2(due - cumulativeTax));
+      cumulativeTax = round2(cumulativeTax + tax);
+      schedule.push({
+        month: month,
+        income: round2(gross),
+        deduction: monthlyDeduction,
+        taxable: taxable,
+        rate: bracket.rate,
+        quickDeduction: bracket.deduction,
+        cumulativeDue: due,
+        cumulativeTax: cumulativeTax,
+        tax: tax,
+        cash: round2(gross - personal.social - personal.fund - tax)
+      });
+    }
+
+    var month12 = schedule[11];
+    var annualCashNoBonus = round2(
+      schedule.reduce(function (sum, row) {
+        return sum + gross - personal.social - personal.fund - row.tax;
+      }, 0)
+    );
+    var annualFundBoth = round2((personal.fund + company.fund) * 12);
+    var annualWithFundNoBonus = round2(annualCashNoBonus + annualFundBoth);
+    var bonus = bonusDetail(scheme.bonus);
+    var annualTax = cumulativeTax;
+
+    return {
+      gross: round2(gross),
+      bonus: bonus.amount,
+      city: city,
+      socialBase: round2(socialBase),
+      fundBase: round2(fundBase),
+      fundRatioPersonal: fundRatioPersonal,
+      fundRatioCompany: fundRatioCompany,
+      personal: personal,
+      company: company,
+      special: special,
+      monthlyDeduction: monthlyDeduction,
+      schedule: schedule,
+      month: {
+        social: personal.social,
+        fund: personal.fund,
+        total: personal.total,
+        companySocial: company.social,
+        companyFund: company.fund,
+        companyTotal: company.total,
+        tax: month12.tax,
+        cash: month12.cash,
+        bilateralFund: round2(personal.fund + company.fund),
+        withFund: round2(month12.cash + personal.fund + company.fund)
+      },
+      bonusDetail: bonus,
+      annual: {
+        salaryGross: round2(gross * 12),
+        package: round2(gross * 12 + bonus.amount),
+        salaryTax: annualTax,
+        bonusTax: bonus.tax,
+        taxTotal: round2(annualTax + bonus.tax),
+        personalSocial: round2(personal.social * 12),
+        personalFund: round2(personal.fund * 12),
+        personalTotal: round2(personal.total * 12),
+        companySocial: round2(company.social * 12),
+        companyFund: round2(company.fund * 12),
+        companyTotal: round2(company.total * 12),
+        cashNoBonus: annualCashNoBonus,
+        withFundNoBonus: annualWithFundNoBonus,
+        bonusNet: bonus.net,
+        cashWithBonus: round2(annualCashNoBonus + bonus.net),
+        withFundWithBonus: round2(annualWithFundNoBonus + bonus.net),
+        companyCost: round2(gross * 12 + bonus.amount + company.total * 12)
+      }
+    };
+  }
+
+  function netMetric(result, basis) {
+    return basis === 'withFund' ? result.month.withFund : result.month.cash;
+  }
+
+  function solveGross(scheme, targetInput, basis) {
+    var target = Math.max(0, numberOr(targetInput, 0));
+    if (target === 0) {
+      return {
+        gross: 0,
+        result: computeAtGross(scheme, 0),
+        diff: 0
+      };
+    }
+    var metric = function (gross) {
+      return netMetric(computeAtGross(scheme, gross), basis);
+    };
+    var lower = 0;
+    var upper = Math.max(10000, target * 2);
+    var guard = 0;
+    while (metric(upper) < target && upper < 5000000 && guard < 40) {
+      upper *= 1.8;
+      guard += 1;
+    }
+    if (upper > 5000000) upper = 5000000;
+    for (var i = 0; i < 72; i += 1) {
+      var mid = (lower + upper) / 2;
+      if (metric(mid) >= target) upper = mid;
+      else lower = mid;
+    }
+    var center = Math.max(0, Math.round(upper));
+    var best = null;
+    for (var candidate = Math.max(0, center - 2); candidate <= center + 2; candidate += 1) {
+      var candidateResult = computeAtGross(scheme, candidate);
+      var candidateDiff = Math.abs(netMetric(candidateResult, basis) - target);
+      if (!best || candidateDiff < best.diff - 1e-9) {
+        best = {
+          gross: candidate,
+          result: candidateResult,
+          diff: candidateDiff
+        };
+      }
+    }
+    return {
+      gross: best.gross,
+      result: best.result,
+      diff: round2(netMetric(best.result, basis) - target)
+    };
+  }
+
+  var api = {
+    BASIC_DEDUCTION: BASIC_DEDUCTION,
+    TAX_TABLE: TAX_TABLE,
+    BONUS_TABLE: BONUS_TABLE,
+    CITIES: CITIES,
+    round2: round2,
+    clamp: clamp,
+    resolveCity: resolveCity,
+    specialDeductions: specialDeductions,
+    bracketFor: bracketFor,
+    bonusDetail: bonusDetail,
+    computeAtGross: computeAtGross,
+    netMetric: netMetric,
+    solveGross: solveGross
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  global.SalaryCalc = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+(function () {
+  'use strict';
+
+  var Calc = window.SalaryCalc;
+  if (!Calc) return;
+
+  var LETTERS = ['A', 'B', 'C'];
+  var MAX_SALARY = 5000000;
+  var MAX_BONUS = 100000000;
+  var MAX_DEDUCTION = 10000000;
+  var NUMBER_FORMAT = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
+
+  var state = {
+    mode: 'forward',
+    basis: 'cash',
+    view: 'compare',
+    singleId: null,
+    schemes: [],
+    processIndex: 0
+  };
+
+  var results = {};
+  var uidSeq = 1;
+
+  var dom = {
+    grid: document.getElementById('schemeGrid'),
+    modeSwitch: document.getElementById('modeSwitch'),
+    basisSwitch: document.getElementById('basisSwitch'),
+    basisGroup: document.getElementById('basisGroup'),
+    viewSwitch: document.getElementById('viewSwitch'),
+    singleSchemeGroup: document.getElementById('singleSchemeGroup'),
+    singleSchemeSelect: document.getElementById('singleSchemeSelect'),
+    modeNote: document.getElementById('modeNote'),
+    addScheme: document.getElementById('addScheme'),
+    schemeAside: document.getElementById('schemeAside'),
+    clearAll: document.getElementById('clearAll'),
+    compareSection: document.getElementById('compareSection'),
+    detailSection: document.getElementById('detailSection'),
+    singleResultSection: document.getElementById('singleResultSection'),
+    singleResult: document.getElementById('singleResult'),
+    coreCompare: document.getElementById('coreCompare'),
+    compareFoot: document.getElementById('compareFoot'),
+    detailCompare: document.getElementById('detailCompare'),
+    processIndex: document.getElementById('processIndex'),
+    processTabs: document.getElementById('processTabs'),
+    processBody: document.getElementById('processBody')
+  };
+
+  function fmt(value) {
+    var number = Number(value);
+    return NUMBER_FORMAT.format(isFinite(number) ? number : 0);
+  }
+
+  function money(value) {
+    return '¥' + fmt(value);
+  }
+
+  function pct(value) {
+    return fmt(value) + '%';
+  }
+
+  function taxPct(rate) {
+    return (Math.round(rate * 10000) / 100) + '%';
+  }
+
+  function esc(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function clamp(value, lower, upper) {
+    return Math.min(Math.max(value, lower), upper);
+  }
+
+  function parseAmount(raw) {
+    if (typeof raw === 'number') return isFinite(raw) ? raw : null;
+    var cleaned = String(raw).trim().replace(/[,，\s¥￥]/g, '');
+    if (!cleaned) return null;
+    var number = Number(cleaned);
+    return isFinite(number) ? number : null;
+  }
+
+  function letterFor(index) {
+    return LETTERS[index] || String(index + 1);
+  }
+
+  function nameFor(scheme, index) {
+    return (scheme.name || '').trim() || '方案 ' + letterFor(index);
+  }
+
+  function activeSingleScheme() {
+    var active = null;
+    for (var i = 0; i < state.schemes.length; i += 1) {
+      if (state.schemes[i].id === state.singleId) active = state.schemes[i];
+    }
+    if (!active) {
+      active = state.schemes[0] || null;
+      state.singleId = active ? active.id : null;
+    }
+    return active;
+  }
+
+  function visibleSchemeEntries() {
+    if (state.view === 'single') {
+      var active = activeSingleScheme();
+      if (!active) return [];
+      return [{ scheme: active, index: state.schemes.indexOf(active) }];
+    }
+    return state.schemes.map(function (scheme, index) {
+      return { scheme: scheme, index: index };
+    });
+  }
+
+  function renderSingleSelector() {
+    var show = state.view === 'single' && state.schemes.length > 1;
+    dom.singleSchemeGroup.hidden = !show;
+    if (!show) {
+      dom.singleSchemeSelect.innerHTML = '';
+      return;
+    }
+    var active = activeSingleScheme();
+    dom.singleSchemeSelect.innerHTML = state.schemes.map(function (scheme, index) {
+      return '<option value="' + scheme.id + '"' + (active && scheme.id === active.id ? ' selected' : '') + '>' +
+        esc(nameFor(scheme, index)) + '</option>';
+    }).join('');
+  }
+
+  function setSingleScheme(id) {
+    var valid = state.schemes.some(function (scheme) {
+      return scheme.id === id;
+    });
+    if (!valid) return;
+    state.singleId = id;
+    buildCards();
+    syncSalaryInputValues();
+    recalc();
+    renderSingleSelector();
+  }
+
+  function setView(view) {
+    if (view === state.view) return;
+    if (view === 'compare') {
+      var current = activeSingleScheme();
+      var currentIndex = state.schemes.indexOf(current);
+      if (currentIndex >= 0) state.processIndex = currentIndex;
+    }
+    state.view = view;
+    if (view === 'single') activeSingleScheme();
+    updateViewUI();
+    buildCards();
+    syncSalaryInputValues();
+    recalc();
+  }
+
+  function updateViewUI() {
+    var single = state.view === 'single';
+    document.body.classList.toggle('view-single', single);
+    dom.viewSwitch.querySelectorAll('button[data-view]').forEach(function (button) {
+      var active = button.dataset.view === state.view;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    dom.compareSection.hidden = single;
+    dom.detailSection.hidden = single;
+    dom.singleResultSection.hidden = !single;
+    dom.addScheme.hidden = single;
+    dom.processTabs.hidden = single;
+    dom.processIndex.textContent = single ? '03' : '04';
+    dom.schemeAside.textContent = single
+      ? '单方案 · 任何改动即时重算'
+      : '最多 3 个方案 · 任何改动即时重算';
+    renderSingleSelector();
+    updateModeUI();
+  }
+
+  function findScheme(id) {
+    for (var i = 0; i < state.schemes.length; i += 1) {
+      if (state.schemes[i].id === id) return state.schemes[i];
+    }
+    return null;
+  }
+
+  function cardById(id) {
+    return dom.grid.querySelector('.scheme-card[data-id="' + id + '"]');
+  }
+
+  function customSnapshot(cityKey) {
+    var city = Calc.resolveCity({ city: cityKey });
+    return {
+      socialLower: city.social.lower,
+      socialUpper: city.social.upper,
+      fundLower: city.fund.lower,
+      fundUpper: city.fund.upper,
+      pensionPersonal: city.rates.pension.personal,
+      pensionCompany: city.rates.pension.company,
+      medicalPersonal: city.rates.medical.personal,
+      medicalCompany: city.rates.medical.company,
+      unemploymentPersonal: city.rates.unemployment.personal,
+      unemploymentCompany: city.rates.unemployment.company,
+      injuryPersonal: city.rates.injury.personal,
+      injuryCompany: city.rates.injury.company,
+      rentAmount: city.rentAmount
+    };
+  }
+
+  function makeScheme(name, overrides) {
+    var scheme = {
+      id: 's' + uidSeq,
+      name: name,
+      salaryInput: 30000,
+      bonus: 100000,
+      city: 'beijing',
+      custom: customSnapshot('beijing'),
+      socialBaseOverride: null,
+      fundBaseOverride: null,
+      fundPersonal: 12,
+      fundCompany: 12,
+      housing: 'none',
+      rentAmount: null,
+      children: 0,
+      elderly: 'none',
+      elderlyShare: 1500,
+      continuing: false,
+      other: 0
+    };
+    uidSeq += 1;
+    if (overrides) {
+      Object.keys(overrides).forEach(function (key) {
+        scheme[key] = overrides[key];
+      });
+    }
+    return scheme;
+  }
+
+  state.schemes = [
+    makeScheme('方案 A', { salaryInput: 30000, bonus: 100000, city: 'beijing' }),
+    makeScheme('方案 B', { salaryInput: 40000, bonus: 150000, city: 'shanghai' })
+  ];
+  state.singleId = state.schemes[0].id;
+  state.view = window.matchMedia && window.matchMedia('(max-width: 760px)').matches ? 'single' : 'compare';
+
+  function cityOptions(selected) {
+    var html = '';
+    Object.keys(Calc.CITIES).forEach(function (key) {
+      if (key === 'custom') return;
+      html += '<option value="' + key + '"' + (selected === key ? ' selected' : '') + '>' + esc(Calc.CITIES[key].name) + '</option>';
+    });
+    html += '<option value="custom"' + (selected === 'custom' ? ' selected' : '') + '>自定义</option>';
+    return html;
+  }
+
+  function ratioChips(key, selected) {
+    var html = '';
+    for (var value = 5; value <= 12; value += 1) {
+      html += '<button type="button" class="ratio-chip' + (value === selected ? ' is-active' : '') + '" data-action="ratio" data-ratio="' + key + '" data-value="' + value + '" aria-pressed="' + (value === selected) + '">' + value + '</button>';
+    }
+    return html;
+  }
+
+  function segButton(action, value, label, active) {
+    return '<button type="button" class="' + (active ? 'is-active' : '') + '" data-action="' + action + '" data-value="' + value + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + label + '</button>';
+  }
+
+  function customField(label, key, value) {
+    return '<label>' + label + '<input data-custom="' + key + '" data-money inputmode="decimal" autocomplete="off" value="' + esc(fmt(value)) + '"></label>';
+  }
+
+  function rateLine(label, prefix, custom) {
+    return '<div class="rate-line"><span>' + label + '</span>' +
+      '<input data-custom="' + prefix + 'Personal" inputmode="decimal" autocomplete="off" aria-label="' + label + '个人比例" value="' + esc(fmt(custom[prefix + 'Personal'])) + '">' +
+      '<input data-custom="' + prefix + 'Company" inputmode="decimal" autocomplete="off" aria-label="' + label + '单位比例" value="' + esc(fmt(custom[prefix + 'Company'])) + '">' +
+      '</div>';
+  }
+
+  function cardHTML(scheme, index) {
+    var city = Calc.resolveCity(scheme);
+    var isCustom = scheme.city === 'custom';
+    var socialValue = scheme.socialBaseOverride == null ? scheme.salaryInput : scheme.socialBaseOverride;
+    var fundValue = scheme.fundBaseOverride == null ? scheme.salaryInput : scheme.fundBaseOverride;
+    var custom = scheme.custom;
+    var effectiveRent = scheme.rentAmount == null ? city.rentAmount : scheme.rentAmount;
+    var special = Calc.specialDeductions(scheme, city);
+    var hasDeduction = special.total > 0;
+    var salaryLabel = state.mode === 'reverse'
+      ? (state.basis === 'cash' ? '目标月到手 · 打卡现金' : '目标月到手 · 含公积金')
+      : '税前月薪';
+
+    return '' +
+      '<article class="scheme-card" data-id="' + scheme.id + '" data-index="' + index + '">' +
+        '<div class="card-head">' +
+          '<span class="scheme-badge">' + letterFor(index) + '</span>' +
+          '<div class="name-wrap">' +
+            '<input class="scheme-name" data-field="name" value="' + esc(scheme.name) + '" maxlength="24" aria-label="方案名称" autocomplete="off">' +
+          '</div>' +
+          '<button type="button" class="icon-button" data-action="delete" aria-label="删除方案" title="' + (state.schemes.length <= 2 ? '至少保留两个方案' : '删除方案') + '"' + (state.schemes.length <= 2 ? ' disabled' : '') + '>×</button>' +
+        '</div>' +
+
+        '<div class="salary-panel">' +
+          '<div class="panel-label"><span data-role="salary-label">' + salaryLabel + '</span><span class="panel-unit">CNY / 月</span></div>' +
+          '<div class="big-money">' +
+            '<span class="currency">¥</span>' +
+            '<input data-field="salary" data-money inputmode="decimal" autocomplete="off" aria-label="' + salaryLabel + '" value="' + esc(fmt(scheme.salaryInput)) + '">' +
+          '</div>' +
+          '<p class="salary-hint" data-role="salary-hint"></p>' +
+        '</div>' +
+
+        '<div class="line-field">' +
+          '<label>年终奖<span>按单独计税规则</span></label>' +
+          '<div class="inline-money"><span>¥</span><input data-field="bonus" data-money inputmode="decimal" autocomplete="off" aria-label="年终奖" value="' + esc(fmt(scheme.bonus)) + '"></div>' +
+        '</div>' +
+
+        '<div class="field">' +
+          '<div class="label-row"><label>城市</label><span class="tiny">2026 参考</span></div>' +
+          '<select class="select-input" data-field="city" aria-label="城市">' + cityOptions(scheme.city) + '</select>' +
+          '<p class="city-note" data-role="city-note"></p>' +
+        '</div>' +
+
+        '<div class="custom-panel" data-role="custom-panel"' + (isCustom ? '' : ' hidden') + '>' +
+          '<div class="custom-head"><span>自定义城市参数</span><span>仅本方案</span></div>' +
+          '<div class="custom-grid">' +
+            customField('社保下限', 'socialLower', custom.socialLower) +
+            customField('社保上限', 'socialUpper', custom.socialUpper) +
+            customField('公积金下限', 'fundLower', custom.fundLower) +
+            customField('公积金上限', 'fundUpper', custom.fundUpper) +
+          '</div>' +
+          '<div class="rate-grid">' +
+            '<div class="rate-head"><span>险种</span><span>个人 %</span><span>单位 %</span></div>' +
+            rateLine('养老', 'pension', custom) +
+            rateLine('医疗', 'medical', custom) +
+            rateLine('失业', 'unemployment', custom) +
+            rateLine('工伤', 'injury', custom) +
+          '</div>' +
+        '</div>' +
+
+        '<div class="field-grid">' +
+          '<div class="field">' +
+            '<div class="label-row"><label>社保基数</label><span class="auto-chip" data-role="social-auto"' + (scheme.socialBaseOverride == null ? '' : ' hidden') + '>自动</span></div>' +
+            '<input class="text-input" data-field="socialBase" data-money inputmode="decimal" autocomplete="off" aria-label="社保缴费基数" value="' + esc(fmt(socialValue)) + '">' +
+            '<button type="button" class="link-button" data-action="reset-social"' + (scheme.socialBaseOverride == null ? ' hidden' : '') + '>恢复随月薪</button>' +
+          '</div>' +
+          '<div class="field">' +
+            '<div class="label-row"><label>公积金基数</label><span class="auto-chip" data-role="fund-auto"' + (scheme.fundBaseOverride == null ? '' : ' hidden') + '>自动</span></div>' +
+            '<input class="text-input" data-field="fundBase" data-money inputmode="decimal" autocomplete="off" aria-label="公积金缴存基数" value="' + esc(fmt(fundValue)) + '">' +
+            '<button type="button" class="link-button" data-action="reset-fund"' + (scheme.fundBaseOverride == null ? ' hidden' : '') + '>恢复随月薪</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="fund-block">' +
+          '<div class="label-row"><span class="field-label">公积金比例</span><span class="tiny">5%–12% · 个人与单位可不同</span></div>' +
+          '<div class="ratio-row"><span class="ratio-label">个人</span><div class="ratio-chips">' + ratioChips('fundPersonal', scheme.fundPersonal) + '</div></div>' +
+          '<div class="ratio-row"><span class="ratio-label">单位</span><div class="ratio-chips">' + ratioChips('fundCompany', scheme.fundCompany) + '</div></div>' +
+        '</div>' +
+
+        '<details class="deduct-box"' + (hasDeduction ? ' open' : '') + '>' +
+          '<summary><span>专项附加扣除</span><span class="deduct-total" data-role="deduct-total">合计 ¥0 / 月</span><span class="chev" aria-hidden="true">⌄</span></summary>' +
+          '<div class="deduct-body">' +
+            '<div class="deduct-row">' +
+              '<span>住房</span>' +
+              '<div class="mini-seg" data-field="housing">' +
+                segButton('housing', 'none', '无', scheme.housing === 'none') +
+                segButton('housing', 'rent', '房租', scheme.housing === 'rent') +
+                segButton('housing', 'mortgage', '房贷利息', scheme.housing === 'mortgage') +
+              '</div>' +
+            '</div>' +
+            '<div class="deduct-sub" data-role="rent-row"' + (scheme.housing === 'rent' ? '' : ' hidden') + '>' +
+              '<label for="rent-' + scheme.id + '">扣除档位</label>' +
+              '<select data-field="rentAmount" id="rent-' + scheme.id + '">' +
+                '<option value="1500"' + (effectiveRent === 1500 ? ' selected' : '') + '>1500 元</option>' +
+                '<option value="1100"' + (effectiveRent === 1100 ? ' selected' : '') + '>1100 元</option>' +
+                '<option value="800"' + (effectiveRent === 800 ? ' selected' : '') + '>800 元</option>' +
+              '</select>' +
+              '<span class="tiny" data-role="rent-tier"></span>' +
+            '</div>' +
+            '<div class="deduct-row">' +
+              '<span>子女教育 <em>2000 / 孩</em></span>' +
+              '<div class="stepper">' +
+                '<button type="button" data-action="children-minus" aria-label="减少子女数量">−</button>' +
+                '<strong data-role="children">' + scheme.children + '</strong>' +
+                '<button type="button" data-action="children-plus" aria-label="增加子女数量">＋</button>' +
+                '<span>孩</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="deduct-row">' +
+              '<span>赡养老人 <em>独生 3000 / 分摊≤1500</em></span>' +
+              '<div class="mini-seg" data-field="elderly">' +
+                segButton('elderly', 'none', '无', scheme.elderly === 'none') +
+                segButton('elderly', 'only', '独生', scheme.elderly === 'only') +
+                segButton('elderly', 'shared', '非独生', scheme.elderly === 'shared') +
+              '</div>' +
+            '</div>' +
+            '<div class="deduct-sub" data-role="elderly-row"' + (scheme.elderly === 'shared' ? '' : ' hidden') + '>' +
+              '<label for="elderly-' + scheme.id + '">每月分摊</label>' +
+              '<div class="inline-money small"><span>¥</span><input data-field="elderlyShare" data-money inputmode="decimal" autocomplete="off" aria-label="赡养老人分摊金额" value="' + esc(fmt(scheme.elderlyShare)) + '"></div>' +
+              '<span class="tiny">最高 1500</span>' +
+            '</div>' +
+            '<div class="deduct-row">' +
+              '<label class="check-label"><input type="checkbox" data-field="continuing"' + (scheme.continuing ? ' checked' : '') + '> 继续教育 <em>400 / 月</em></label>' +
+              '<span></span>' +
+            '</div>' +
+            '<div class="deduct-row">' +
+              '<span>其他扣除</span>' +
+              '<div class="inline-money small"><span>¥</span><input data-field="other" data-money inputmode="decimal" autocomplete="off" aria-label="其他扣除" value="' + esc(fmt(scheme.other)) + '"></div>' +
+            '</div>' +
+          '</div>' +
+        '</details>' +
+
+        '<div class="mini-result" data-role="mini"></div>' +
+      '</article>';
+  }
+
+  function buildCards() {
+    refreshDefaultNames();
+    var entries = visibleSchemeEntries();
+    dom.grid.innerHTML = entries.map(function (entry) {
+      return cardHTML(entry.scheme, entry.index);
+    }).join('');
+    dom.grid.dataset.count = String(entries.length);
+    updateAddButton();
+    renderSingleSelector();
+  }
+
+  function updateAddButton() {
+    var full = state.schemes.length >= 3;
+    dom.addScheme.disabled = full;
+    dom.addScheme.textContent = full ? '已满 3 个方案' : '＋ 添加方案';
+  }
+
+  function refreshDefaultNames() {
+    var defaultName = /^方案\s*[A-C]$/;
+    state.schemes.forEach(function (scheme, index) {
+      var trimmed = (scheme.name || '').trim();
+      if (!trimmed || defaultName.test(trimmed)) {
+        scheme.name = '方案 ' + letterFor(index);
+      }
+    });
+  }
+
+  function addScheme() {
+    if (state.schemes.length >= 3) return;
+    var last = state.schemes[state.schemes.length - 1];
+    var copy = JSON.parse(JSON.stringify(last));
+    copy.id = 's' + uidSeq;
+    uidSeq += 1;
+    copy.name = '';
+    state.schemes.push(copy);
+    state.processIndex = state.schemes.length - 1;
+    buildCards();
+    recalc();
+  }
+
+  function removeScheme(id) {
+    if (state.schemes.length <= 2) return;
+    state.schemes = state.schemes.filter(function (scheme) {
+      return scheme.id !== id;
+    });
+    state.processIndex = Math.min(state.processIndex, state.schemes.length - 1);
+    if (!state.schemes.some(function (scheme) { return scheme.id === state.singleId; })) {
+      state.singleId = state.schemes[0].id;
+    }
+    buildCards();
+    recalc();
+  }
+
+  function resetSchemeValues(scheme) {
+    scheme.salaryInput = 0;
+    scheme.bonus = 0;
+    scheme.socialBaseOverride = null;
+    scheme.fundBaseOverride = null;
+    scheme.housing = 'none';
+    scheme.rentAmount = null;
+    scheme.children = 0;
+    scheme.elderly = 'none';
+    scheme.elderlyShare = 1500;
+    scheme.continuing = false;
+    scheme.other = 0;
+  }
+
+  function clearAllSchemes() {
+    if (!window.confirm('确定清零所有方案的金额与扣除项吗？城市、名称和公积金比例会保留。')) return;
+    state.schemes.forEach(resetSchemeValues);
+    buildCards();
+    recalc();
+  }
+
+  function recalc() {
+    results = {};
+    state.schemes.forEach(function (scheme) {
+      if (state.mode === 'forward') {
+        results[scheme.id] = Calc.computeAtGross(scheme, scheme.salaryInput);
+      } else {
+        var solved = Calc.solveGross(scheme, scheme.salaryInput, state.basis);
+        solved.result.reverseInfo = solved;
+        results[scheme.id] = solved.result;
+      }
+    });
+    renderCardDerived();
+    renderCompare();
+    renderDetailTable();
+    renderSingleResult();
+    renderProcess();
+  }
+
+  function syncCustomInputs(card, scheme) {
+    Object.keys(scheme.custom).forEach(function (key) {
+      var input = card.querySelector('[data-custom="' + key + '"]');
+      if (input && document.activeElement !== input) {
+        input.value = fmt(scheme.custom[key]);
+      }
+    });
+  }
+
+  function renderCardDerived() {
+    state.schemes.forEach(function (scheme, index) {
+      var card = cardById(scheme.id);
+      var result = results[scheme.id];
+      if (!card || !result) return;
+      var city = result.city;
+
+      var salaryLabel = card.querySelector('[data-role="salary-label"]');
+      var salaryInput = card.querySelector('[data-field="salary"]');
+      if (salaryLabel) {
+        salaryLabel.textContent = state.mode === 'reverse'
+          ? (state.basis === 'cash' ? '目标月到手 · 打卡现金' : '目标月到手 · 含公积金')
+          : '税前月薪';
+      }
+      if (salaryInput) {
+        salaryInput.setAttribute('aria-label', salaryLabel ? salaryLabel.textContent : '月薪');
+      }
+
+      var hint = card.querySelector('[data-role="salary-hint"]');
+      if (hint) {
+        if (state.mode === 'reverse') {
+          var metric = Calc.netMetric(result, state.basis);
+          var diff = Math.abs(Calc.round2(metric - scheme.salaryInput));
+          hint.innerHTML = '反推税前 <strong>' + money(result.gross) + '</strong> · 校验到手 ' + money(metric) + '（差 ' + money(diff) + '）';
+        } else {
+          hint.innerHTML = '第 12 个月到手 ' + money(result.month.cash) + ' · 含公积金 ' + money(result.month.withFund);
+        }
+      }
+
+      var socialInput = card.querySelector('[data-field="socialBase"]');
+      var fundInput = card.querySelector('[data-field="fundBase"]');
+      if (socialInput && document.activeElement !== socialInput) socialInput.value = fmt(result.socialBase);
+      if (fundInput && document.activeElement !== fundInput) fundInput.value = fmt(result.fundBase);
+
+      var socialAuto = card.querySelector('[data-role="social-auto"]');
+      var fundAuto = card.querySelector('[data-role="fund-auto"]');
+      if (socialAuto) socialAuto.hidden = scheme.socialBaseOverride != null;
+      if (fundAuto) fundAuto.hidden = scheme.fundBaseOverride != null;
+
+      var resetSocial = card.querySelector('[data-action="reset-social"]');
+      var resetFund = card.querySelector('[data-action="reset-fund"]');
+      if (resetSocial) resetSocial.hidden = scheme.socialBaseOverride == null;
+      if (resetFund) resetFund.hidden = scheme.fundBaseOverride == null;
+
+      var cityNote = card.querySelector('[data-role="city-note"]');
+      if (cityNote) {
+        var invalid = city.social.lower > city.social.upper || city.fund.lower > city.fund.upper;
+        cityNote.textContent = '社保 ' + fmt(city.social.lower) + '–' + fmt(city.social.upper) +
+          ' · 公积金 ' + fmt(city.fund.lower) + '–' + fmt(city.fund.upper) +
+          (invalid ? ' · 基数下限高于上限，请检查自定义参数' : '');
+        cityNote.classList.toggle('is-warn', invalid);
+      }
+
+      var customPanel = card.querySelector('[data-role="custom-panel"]');
+      if (customPanel) {
+        customPanel.hidden = scheme.city !== 'custom';
+        if (scheme.city === 'custom') syncCustomInputs(card, scheme);
+      }
+
+      var rentRow = card.querySelector('[data-role="rent-row"]');
+      if (rentRow) rentRow.hidden = scheme.housing !== 'rent';
+      var elderlyRow = card.querySelector('[data-role="elderly-row"]');
+      if (elderlyRow) elderlyRow.hidden = scheme.elderly !== 'shared';
+
+      var rentSelect = card.querySelector('[data-field="rentAmount"]');
+      if (rentSelect && document.activeElement !== rentSelect) {
+        var effectiveRent = scheme.rentAmount == null ? city.rentAmount : scheme.rentAmount;
+        rentSelect.value = String(effectiveRent);
+      }
+      var rentTier = card.querySelector('[data-role="rent-tier"]');
+      if (rentTier) {
+        rentTier.textContent = '城市参考 ' + city.rentTier + ' · ' + money(city.rentAmount) + '/月';
+      }
+
+      card.querySelectorAll('.mini-seg[data-field="housing"] button').forEach(function (button) {
+        var active = button.dataset.value === scheme.housing;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      card.querySelectorAll('.mini-seg[data-field="elderly"] button').forEach(function (button) {
+        var active = button.dataset.value === scheme.elderly;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      card.querySelectorAll('.ratio-chip').forEach(function (button) {
+        var key = button.dataset.ratio;
+        var active = Number(button.dataset.value) === Number(scheme[key]);
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      var children = card.querySelector('[data-role="children"]');
+      if (children) children.textContent = String(scheme.children);
+      var deductTotal = card.querySelector('[data-role="deduct-total"]');
+      if (deductTotal) deductTotal.textContent = '合计 ' + money(result.special.total) + ' / 月';
+
+      var mini = card.querySelector('[data-role="mini"]');
+      if (mini) {
+        if (state.mode === 'reverse') {
+          var checkMetric = Calc.netMetric(result, state.basis);
+          mini.innerHTML =
+            '<div class="mini-label"><span>反推税前月薪</span><span class="mini-tag">SOLVED</span></div>' +
+            '<div class="mini-value"><span class="cny">¥</span>' + fmt(result.gross) + '</div>' +
+            '<div class="mini-grid">' +
+              '<div><span>目标口径 · 校验到手</span><b>' + money(checkMetric) + '</b></div>' +
+              '<div><span>年含年终奖 · 现金</span><b>' + money(result.annual.cashWithBonus) + '</b></div>' +
+            '</div>';
+        } else {
+          mini.innerHTML =
+            '<div class="mini-label"><span>第 12 个月 · 打卡现金</span><span class="mini-tag">NET</span></div>' +
+            '<div class="mini-value"><span class="cny">¥</span>' + fmt(result.month.cash) + '</div>' +
+            '<div class="mini-grid">' +
+              '<div><span>含双边公积金</span><b>' + money(result.month.withFund) + '</b></div>' +
+              '<div><span>年含年终奖 · 现金</span><b>' + money(result.annual.cashWithBonus) + '</b></div>' +
+            '</div>';
+        }
+      }
+    });
+  }
+
+  function renderCompare() {
+    var schemes = state.schemes;
+    if (!schemes.length) return;
+    var rows = [
+      {
+        title: '月到手（含公积金）',
+        scope: '第 12 个月',
+        value: function (result) { return result.month.withFund; },
+        noteLabel: '打卡现金',
+        noteValue: function (result) { return result.month.cash; }
+      },
+      {
+        title: '年到手（含年终奖）',
+        scope: '全年',
+        value: function (result) { return result.annual.cashWithBonus; },
+        noteLabel: '含公积金',
+        noteValue: function (result) { return result.annual.withFundWithBonus; }
+      },
+      {
+        title: '公司用人成本',
+        scope: '全年',
+        value: function (result) { return result.annual.companyCost; },
+        noteLabel: '单位五险一金',
+        noteValue: function (result) { return result.annual.companyTotal; }
+      }
+    ];
+
+    var spans = rows.map(function (row) {
+      var values = schemes.map(function (scheme) {
+        return row.value(results[scheme.id]);
+      });
+      return Math.max.apply(null, values) - Math.min.apply(null, values);
+    });
+    var maxSpan = Math.max.apply(null, spans);
+    var maxSpanIndex = spans.indexOf(maxSpan);
+
+    var html = '<div class="compare-cards schemes-' + schemes.length + '">';
+    rows.forEach(function (row, rowIndex) {
+      var values = schemes.map(function (scheme) {
+        return row.value(results[scheme.id]);
+      });
+      var spread = Math.max.apply(null, values) - Math.min.apply(null, values);
+      var highlight = rowIndex === maxSpanIndex && spread > 0.004;
+      var notes = schemes.map(function (scheme, index) {
+        return letterFor(index) + ' ' + money(row.noteValue(results[scheme.id]));
+      }).join(' · ');
+
+      html += '<article class="compare-card' + (highlight ? ' is-highlight' : '') + '">' +
+        '<div class="compare-card-head">' +
+          '<div class="compare-title-wrap">' +
+            '<span class="compare-title">' + row.title + '</span>' +
+            '<span class="compare-scope">' + row.scope + '</span>' +
+          '</div>' +
+          '<div class="compare-side">' +
+            (highlight ? '<span class="diff-badge">差异最大</span>' : '') +
+            '<span class="compare-delta">Δ ' + fmt(spread) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="compare-values">';
+      schemes.forEach(function (scheme, index) {
+        html += '<div class="compare-scheme">' +
+          '<span class="compare-name">' + esc(nameFor(scheme, index)) + '</span>' +
+          '<span class="compare-amount">' + fmt(row.value(results[scheme.id])) + '</span>' +
+          '</div>';
+      });
+      html += '</div>' +
+        '<div class="compare-note">' + row.noteLabel + '：' + notes + '</div>' +
+        '</article>';
+    });
+    html += '</div>';
+
+    dom.coreCompare.innerHTML = html;
+    dom.coreCompare.dataset.count = String(schemes.length);
+    var basisNote = state.mode === 'reverse'
+      ? ' 当前反推口径：' + (state.basis === 'withFund' ? '含双边公积金' : '打卡现金') + '。'
+      : '';
+    dom.compareFoot.textContent = '月到手按第 12 个月、含个人与单位双边公积金；年到手为打卡现金口径并含年终奖；Δ 为同项最高与最低之差，不代表优劣。' + basisNote;
+  }
+
+  function renderDetailTable() {
+    var schemes = state.schemes;
+    if (!schemes.length) return;
+    var reverseNote = state.mode === 'reverse' ? '反推值' : '';
+    var groups = [
+      {
+        title: '收入与基数',
+        rows: [
+          { label: '税前月薪', note: reverseNote, value: function (result) { return result.gross; }, emphasis: true },
+          { label: '社保缴费基数', value: function (result) { return result.socialBase; } },
+          { label: '公积金缴存基数', value: function (result) { return result.fundBase; } },
+          { label: '年终奖（税前）', value: function (result) { return result.bonus; } },
+          { label: '年税前总包', value: function (result) { return result.annual.package; }, emphasis: true }
+        ]
+      },
+      {
+        title: '月度 · 第 12 个月',
+        rows: [
+          { label: '个人五险', value: function (result) { return result.personal.social; } },
+          { label: '个人公积金', value: function (result) { return result.personal.fund; } },
+          { label: '个人五险一金', value: function (result) { return result.personal.total; }, emphasis: true },
+          { label: '单位五险', value: function (result) { return result.company.social; } },
+          { label: '单位公积金', value: function (result) { return result.company.fund; } },
+          { label: '单位五险一金', value: function (result) { return result.company.total; }, emphasis: true },
+          { label: '当月个税', value: function (result) { return result.month.tax; } },
+          { label: '打卡现金', value: function (result) { return result.month.cash; }, net: true },
+          { label: '双边公积金', value: function (result) { return result.month.bilateralFund; } },
+          { label: '到手含公积金', note: '现金 + 双边', value: function (result) { return result.month.withFund; }, net: true }
+        ]
+      },
+      {
+        title: '年度',
+        rows: [
+          { label: '全年工资个税', value: function (result) { return result.annual.salaryTax; } },
+          { label: '年终奖个税', value: function (result) { return result.annual.bonusTax; } },
+          { label: '全年个税合计', value: function (result) { return result.annual.taxTotal; }, emphasis: true },
+          { label: '全年个人五险一金', value: function (result) { return result.annual.personalTotal; } },
+          { label: '全年单位五险一金', value: function (result) { return result.annual.companyTotal; } },
+          { label: '年到手（不含年终奖）', note: '现金', value: function (result) { return result.annual.cashNoBonus; }, net: true },
+          { label: '年到手（不含年终奖）', note: '含双边公积金', value: function (result) { return result.annual.withFundNoBonus; }, net: true },
+          { label: '年到手（含年终奖）', note: '现金', value: function (result) { return result.annual.cashWithBonus; }, net: true },
+          { label: '年到手（含年终奖）', note: '含双边公积金', value: function (result) { return result.annual.withFundWithBonus; }, net: true },
+          { label: '公司用人成本', value: function (result) { return result.annual.companyCost; } }
+        ]
+      }
+    ];
+
+    var html = '<table class="salary-table" aria-label="方案对比明细"><thead><tr><th>指标</th>';
+    schemes.forEach(function (scheme, index) {
+      html += '<th><span class="scheme-th">' + esc(nameFor(scheme, index)) + '</span></th>';
+    });
+    html += '</tr></thead><tbody>';
+    groups.forEach(function (group) {
+      html += '<tr class="group"><th colspan="' + (schemes.length + 1) + '">' + group.title + '</th></tr>';
+      group.rows.forEach(function (row) {
+        html += '<tr><th class="row-label">' + row.label +
+          (row.note ? '<span class="row-note">' + row.note + '</span>' : '') + '</th>';
+        schemes.forEach(function (scheme) {
+          var result = results[scheme.id];
+          var cellClass = row.net ? ' class="net"' : row.emphasis ? ' class="emphasis"' : '';
+          html += '<td' + cellClass + '>' + money(row.value(result)) + '</td>';
+        });
+        html += '</tr>';
+      });
+    });
+    html += '</tbody></table>';
+    dom.detailCompare.innerHTML = html;
+  }
+
+  function renderMonthlyChart(result) {
+    var rows = result.schedule || [];
+    if (!rows.length) return '';
+    var cash = rows.map(function (row) { return row.cash; });
+    var tax = rows.map(function (row) { return row.tax; });
+    var actualMin = Math.min.apply(null, cash);
+    var actualMax = Math.max.apply(null, cash);
+    var plotMin = actualMin;
+    var plotMax = actualMax;
+    if (plotMax - plotMin < 1) {
+      plotMin = Math.min(0, actualMin);
+      plotMax = Math.max(1, actualMax);
+    } else {
+      var pad = (plotMax - plotMin) * 0.15;
+      plotMin -= pad;
+      plotMax += pad;
+    }
+    var maxTax = Math.max(1, Math.max.apply(null, tax));
+    var count = rows.length;
+    var points = [];
+    var dots = [];
+    var bars = [];
+    var labels = [];
+
+    rows.forEach(function (row, index) {
+      var x = count === 1 ? 50 : (index / (count - 1)) * 100;
+      var y = 100 - ((row.cash - plotMin) / (plotMax - plotMin)) * 100;
+      points.push(x.toFixed(3) + ',' + y.toFixed(3));
+      dots.push('<span class="chart-dot" style="left:' + x.toFixed(3) + '%;top:' + y.toFixed(3) + '%" title="' +
+        row.month + '月到手 ' + money(row.cash) + ' · 个税 ' + money(row.tax) + '"></span>');
+      bars.push('<span class="chart-bar" style="height:' + (Math.max(0, row.tax) / maxTax * 100).toFixed(2) + '%" title="' +
+        row.month + '月个税 ' + money(row.tax) + '"></span>');
+      labels.push('<span title="' + row.month + '月">' + row.month + '</span>');
+    });
+
+    return '<div class="chart-card" role="img" aria-label="逐月到手现金折线图，共 ' + count + ' 个月">' +
+      '<div class="chart-title"><strong>个税影响 · 月到手变化</strong><span>累计预扣跳档时，部分月份到手会下降</span></div>' +
+      '<div class="chart-meta">' +
+        '<span class="legend"><i class="line-dot"></i>到手现金</span>' +
+        '<span class="legend"><i class="tax-dot"></i>当月个税</span>' +
+        '<span class="chart-range">最高 ' + money(actualMax) + ' · 最低 ' + money(actualMin) + '</span>' +
+      '</div>' +
+      '<div class="chart-plot">' +
+        '<div class="chart-y"><span>' + money(plotMax) + '</span><span>' + money(plotMin) + '</span></div>' +
+        '<div class="chart-area">' +
+          '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + points.join(' ') + '"></polyline></svg>' +
+          '<div class="chart-bars">' + bars.join('') + '</div>' +
+          '<div class="chart-dots">' + dots.join('') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="chart-x" style="--chart-n:' + count + '">' + labels.join('') + '</div>' +
+      '<p class="chart-tax-note">当月个税柱仅表示相对高度；横向为月份。</p>' +
+    '</div>';
+  }
+
+  function singleRow(label, value, options) {
+    options = options || {};
+    var className = 'single-row';
+    if (options.total) className += ' is-total';
+    if (options.net) className += ' is-net';
+    return '<div class="' + className + '"><span>' + label + '</span><b>' + money(value) + '</b></div>';
+  }
+
+  function renderSingleResult() {
+    if (state.view !== 'single') return;
+    var scheme = activeSingleScheme();
+    if (!scheme) {
+      dom.singleResult.innerHTML = '';
+      return;
+    }
+    var result = results[scheme.id];
+    if (!result) return;
+    var index = state.schemes.indexOf(scheme);
+    var reverse = state.mode === 'reverse';
+    var basisLabel = state.basis === 'withFund' ? '含双边公积金' : '打卡现金';
+    var metric = Calc.netMetric(result, state.basis);
+    var diff = Math.abs(Calc.round2(metric - scheme.salaryInput));
+
+    function stat(label, value, note, primary) {
+      return '<div class="single-stat' + (primary ? ' is-primary' : '') + '">' +
+        '<span>' + label + '</span>' +
+        '<strong>' + money(value) + '</strong>' +
+        '<small>' + note + '</small>' +
+        '</div>';
+    }
+
+    var heroSub = reverse
+      ? '目标到手 <b>' + money(scheme.salaryInput) + '</b> · 年终奖 <b>' + money(result.bonus) + '</b>'
+      : '税前月薪 <b>' + money(result.gross) + '</b> · 年终奖 <b>' + money(result.bonus) + '</b>';
+
+    var primaryWithFund = reverse && state.basis === 'withFund';
+    var stats =
+      stat('月到手 · 打卡现金', result.month.cash, '第 12 个月', !primaryWithFund) +
+      stat('月度含双边公积金', result.month.withFund, '双边 ' + money(result.month.bilateralFund), primaryWithFund) +
+      stat('年到手 · 含年终奖', result.annual.cashWithBonus, '现金口径', false) +
+      stat('公司用人成本', result.annual.companyCost, '年度', false);
+
+    var verify = '<span>第 12 个月个税 ' + money(result.month.tax) + '</span><span>全年个税 ' + money(result.annual.taxTotal) + '</span><b>专项附加 ' + money(result.special.total) + ' / 月</b>';
+    var reverseCard = reverse
+      ? '<div class="reverse-result">' +
+          '<div class="reverse-result-label">反推税前月薪（' + basisLabel + '口径）</div>' +
+          '<div class="reverse-result-value"><span>¥</span>' + fmt(result.gross) + '<small>/ 月</small></div>' +
+          '<p>校验：按此税前月薪正推，第 12 个月' + basisLabel + '到手 ' + money(metric) +
+            '，目标 ' + money(scheme.salaryInput) +
+            (diff < 0.005 ? '，结果一致。' : '，相差 ' + money(diff) + '。') +
+          '</p>' +
+        '</div>'
+      : '';
+
+    var monthlyRows =
+      singleRow('个人五险', result.personal.social) +
+      singleRow('个人公积金', result.personal.fund) +
+      singleRow('个人五险一金', result.personal.total, { total: true }) +
+      singleRow('单位五险', result.company.social) +
+      singleRow('单位公积金', result.company.fund) +
+      singleRow('单位五险一金', result.company.total, { total: true }) +
+      singleRow('当月个税', result.month.tax) +
+      singleRow('打卡现金', result.month.cash, { net: true }) +
+      singleRow('双边公积金', result.month.bilateralFund) +
+      singleRow('到手含公积金', result.month.withFund, { net: true });
+
+    var annualRows =
+      singleRow('年税前总包', result.annual.package) +
+      singleRow('全年工资个税', result.annual.salaryTax) +
+      singleRow('年终奖个税', result.annual.bonusTax) +
+      singleRow('全年个税合计', result.annual.taxTotal, { total: true }) +
+      singleRow('全年个人五险一金', result.annual.personalTotal) +
+      singleRow('全年单位五险一金', result.annual.companyTotal) +
+      singleRow('年到手（不含年终奖）· 现金', result.annual.cashNoBonus, { net: true }) +
+      singleRow('年到手（不含年终奖）· 含公积金', result.annual.withFundNoBonus, { net: true }) +
+      singleRow('年到手（含年终奖）· 现金', result.annual.cashWithBonus, { net: true }) +
+      singleRow('年到手（含年终奖）· 含公积金', result.annual.withFundWithBonus, { net: true }) +
+      singleRow('公司用人成本', result.annual.companyCost, { total: true });
+
+    dom.singleResult.innerHTML =
+      '<div class="single-hero">' +
+        '<div class="single-hero-top">' +
+          '<div>' +
+            '<div class="single-kicker">' + esc(nameFor(scheme, index)) + ' · ' + esc(result.city.name) + '</div>' +
+            '<p class="single-sub">' + heroSub + '</p>' +
+          '</div>' +
+          '<button type="button" class="ghost-button" data-action="open-process">查看计算过程 →</button>' +
+        '</div>' +
+        '<div class="single-stats">' + stats + '</div>' +
+        (reverse ? '' : '<div class="single-verify">' + verify + '</div>') +
+      '</div>' +
+      reverseCard +
+      renderMonthlyChart(result) +
+      '<div class="single-detail-grid">' +
+        '<article class="single-detail-card">' +
+          '<h3>月度明细 · 第 12 个月</h3>' +
+          '<div class="single-rows">' + monthlyRows + '</div>' +
+        '</article>' +
+        '<article class="single-detail-card">' +
+          '<h3>年度明细</h3>' +
+          '<div class="single-rows">' + annualRows + '</div>' +
+        '</article>' +
+      '</div>';
+  }
+
+  function paramRows(rows) {
+    return '<dl class="param-list">' + rows.map(function (row) {
+      return '<dt>' + row[0] + '</dt><dd>' + row[1] + '</dd>';
+    }).join('') + '</dl>';
+  }
+
+  function taxRange(table, index) {
+    if (index === 0) return '不超过 ' + fmt(table[index].limit);
+    if (table[index].limit === Infinity) return '超过 ' + fmt(table[index - 1].limit);
+    return fmt(table[index - 1].limit) + '–' + fmt(table[index].limit);
+  }
+
+  function taxRowsHTML(table, current) {
+    return table.map(function (bracket, index) {
+      return '<tr' + (bracket === current ? ' class="is-current"' : '') + '>' +
+        '<td>' + (index + 1) + '</td>' +
+        '<td>' + taxRange(table, index) + '</td>' +
+        '<td>' + taxPct(bracket.rate) + '</td>' +
+        '<td>' + fmt(bracket.deduction) + '</td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function renderProcess() {
+    var schemes = state.schemes;
+    if (!schemes.length) return;
+    var single = state.view === 'single';
+    if (!single && state.processIndex >= schemes.length) state.processIndex = 0;
+    var scheme = single ? activeSingleScheme() : schemes[state.processIndex];
+    if (!scheme) return;
+    var activeIndex = schemes.indexOf(scheme);
+    var result = results[scheme.id];
+    if (!result) return;
+
+    if (single) {
+      dom.processTabs.hidden = true;
+      dom.processTabs.innerHTML = '';
+    } else {
+      dom.processTabs.hidden = false;
+      dom.processTabs.innerHTML = schemes.map(function (item, index) {
+        return '<button type="button" class="process-tab' + (index === activeIndex ? ' is-active' : '') + '" data-process-index="' + index + '" role="tab" aria-selected="' + (index === activeIndex) + '"><span class="dot"></span>' + esc(nameFor(item, index)) + '</button>';
+      }).join('');
+    }
+
+    var rates = result.city.rates;
+    var insuranceRows = [
+      ['养老', 'pension'],
+      ['医疗', 'medical'],
+      ['失业', 'unemployment'],
+      ['工伤', 'injury']
+    ];
+    var insuranceTable = '<table class="small-table"><thead><tr><th>险种</th><th>个人比例</th><th>个人金额</th><th>单位比例</th><th>单位金额</th></tr></thead><tbody>';
+    insuranceRows.forEach(function (item) {
+      var key = item[1];
+      insuranceTable += '<tr><td>' + item[0] + '</td>' +
+        '<td>' + pct(rates[key].personal) + '</td>' +
+        '<td>' + money(result.personal[key]) + '</td>' +
+        '<td>' + pct(rates[key].company) + '</td>' +
+        '<td>' + money(result.company[key]) + '</td></tr>';
+    });
+    insuranceTable += '<tr class="total"><td>合计</td><td></td><td>' + money(result.personal.social) + '</td><td></td><td>' + money(result.company.social) + '</td></tr></tbody></table>';
+
+    var housingLabel = scheme.housing === 'rent' ? '住房租金' : scheme.housing === 'mortgage' ? '住房贷款利息' : '住房扣除';
+    var fundRows = [
+      ['个人公积金', pct(result.fundRatioPersonal) + ' · ' + money(result.personal.fund)],
+      ['单位公积金', pct(result.fundRatioCompany) + ' · ' + money(result.company.fund)],
+      [housingLabel, money(result.special.housing)],
+      ['子女教育', money(result.special.children) + (result.special.childCount ? '（' + result.special.childCount + ' 孩）' : '')],
+      ['赡养老人', money(result.special.elderly)],
+      ['继续教育', money(result.special.continuing)],
+      ['其他扣除', money(result.special.other)],
+      ['专项附加合计', money(result.special.total)]
+    ];
+
+    var cityRows = [
+      ['城市', esc(result.city.name) + (result.city.custom ? '（自定义）' : '')],
+      ['社保基数', money(result.socialBase) + (scheme.socialBaseOverride == null ? ' · 自动' : ' · 手动')],
+      ['公积金基数', money(result.fundBase) + (scheme.fundBaseOverride == null ? ' · 自动' : ' · 手动')],
+      ['社保上下限', money(result.city.social.lower) + ' – ' + money(result.city.social.upper)],
+      ['公积金上下限', money(result.city.fund.lower) + ' – ' + money(result.city.fund.upper)],
+      ['公积金比例', pct(result.fundRatioPersonal) + ' / ' + pct(result.fundRatioCompany)],
+      ['个税起征点', money(Calc.BASIC_DEDUCTION) + ' / 月']
+    ];
+
+    var monthlyRows = result.schedule.map(function (row, index) {
+      var month = index + 1;
+      var cumulativeBasic = Calc.BASIC_DEDUCTION * month;
+      var cumulativeSocialFund = (result.personal.social + result.personal.fund) * month;
+      var cumulativeSpecial = result.special.total * month;
+      return '<tr' + (index === 11 ? ' class="is-final"' : '') + '>' +
+        '<td>' + month + ' 月</td>' +
+        '<td>' + money(row.income * month) + '</td>' +
+        '<td>' + money(cumulativeBasic) + '</td>' +
+        '<td>' + money(cumulativeSocialFund) + '</td>' +
+        '<td>' + money(cumulativeSpecial) + '</td>' +
+        '<td>' + money(row.taxable) + '</td>' +
+        '<td>' + taxPct(row.rate) + '</td>' +
+        '<td>' + money(row.quickDeduction) + '</td>' +
+        '<td>' + money(row.cumulativeTax) + '</td>' +
+        '<td>' + money(row.tax) + '</td>' +
+        '<td>' + money(row.cash) + '</td>' +
+        '</tr>';
+    }).join('');
+
+    var currentBracket = Calc.bracketFor(result.schedule[11].taxable, Calc.TAX_TABLE);
+    var bonusBracket = result.bonus > 0 ? Calc.bracketFor(result.bonus / 12, Calc.BONUS_TABLE) : null;
+    var bonusText;
+    if (result.bonus > 0) {
+      bonusText = '年终奖 ' + money(result.bonus) + ' ÷ 12 = ' + money(result.bonusDetail.monthlyEquivalent) +
+        '，适用 ' + taxPct(result.bonusDetail.rate) + ' 档、速算扣除 ' + money(result.bonusDetail.deduction) +
+        '；单独计税 ' + money(result.bonusDetail.tax) + '，税后 ' + money(result.bonusDetail.net) + '。';
+    } else {
+      bonusText = '当前未填写年终奖。';
+    }
+
+    dom.processBody.innerHTML =
+      '<div class="process-grid">' +
+        '<article class="param-card">' +
+          '<h3>城市与基数</h3>' +
+          paramRows(cityRows) +
+          '<p class="param-note">' + esc(result.city.note) + '</p>' +
+        '</article>' +
+        '<article class="param-card">' +
+          '<h3>五险明细 · 第 12 个月</h3>' +
+          insuranceTable +
+          '<p class="param-note">缴费基数：社保 ' + money(result.socialBase) + '；医疗单位费率按含生育合并估算，工伤个人不缴费、单位比例按参考档位估算。</p>' +
+        '</article>' +
+        '<article class="param-card">' +
+          '<h3>公积金与专项附加</h3>' +
+          paramRows(fundRows) +
+          '<p class="param-note">专项附加扣除按月均摊到 1–12 月；公积金个人与单位比例可分别调整。</p>' +
+        '</article>' +
+      '</div>' +
+      (single ? '' : renderMonthlyChart(result)) +
+      '<div class="monthly-head">' +
+        '<h3>逐月累计预扣</h3>' +
+        '<p>累计应纳税所得额 = 累计收入 − 累计减除费用 − 累计五险一金 − 累计专项附加扣除<span class="mobile-inline-hint"> · 左右滑动 →</span></p>' +
+      '</div>' +
+      '<div class="monthly-wrap">' +
+        '<table class="monthly-table">' +
+          '<thead><tr><th>月份</th><th>累计收入</th><th>累计减除费用</th><th>累计五险一金</th><th>累计专项附加</th><th>累计应纳税所得额</th><th>预扣率</th><th>速算扣除数</th><th>累计应预扣</th><th>当月预扣</th><th>当月到手</th></tr></thead>' +
+          '<tbody>' + monthlyRows + '</tbody>' +
+        '</table>' +
+      '</div>' +
+      '<div class="tax-grid">' +
+        '<article class="tax-card">' +
+          '<h3>综合所得年度税率表</h3>' +
+          '<table class="tax-table"><thead><tr><th>级数</th><th>累计应纳税所得额</th><th>税率</th><th>速算扣除数</th></tr></thead><tbody>' +
+            taxRowsHTML(Calc.TAX_TABLE, currentBracket) +
+          '</tbody></table>' +
+        '</article>' +
+        '<article class="tax-card">' +
+          '<h3>年终奖月度税率表</h3>' +
+          '<table class="tax-table"><thead><tr><th>级数</th><th>年终奖 ÷ 12</th><th>税率</th><th>速算扣除数</th></tr></thead><tbody>' +
+            taxRowsHTML(Calc.BONUS_TABLE, bonusBracket) +
+          '</tbody></table>' +
+          '<p class="bonus-check">' + bonusText + '</p>' +
+          '<p class="bonus-check">临界点提醒：年终奖 ÷ 12 接近税率档位边界时，多发 1 元可能进入更高档位，实际到手反而减少。</p>' +
+        '</article>' +
+      '</div>' +
+      '<p class="data-note">数据口径：2026 年度公开数据整理，五险比例按当地常见档位估算；部分城市医保、公积金存在单列基数口径，可在城市自定义中覆盖。年终奖单独计税政策执行至 2027-12-31。</p>';
+  }
+
+  function updateModeUI() {
+    document.body.classList.toggle('mode-reverse', state.mode === 'reverse');
+    dom.basisGroup.hidden = state.mode !== 'reverse';
+    dom.modeSwitch.querySelectorAll('button').forEach(function (button) {
+      var active = button.dataset.mode === state.mode;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    dom.basisSwitch.querySelectorAll('button').forEach(function (button) {
+      var active = button.dataset.basis === state.basis;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    var single = state.view === 'single';
+    if (state.mode === 'reverse') {
+      dom.modeNote.textContent = single
+        ? '单方案反推 · 输入目标到手，查看税前月薪与校验。'
+        : '输入目标到手，反推税前月薪；可切换是否计入双边公积金。';
+    } else {
+      dom.modeNote.textContent = single
+        ? '单方案模式 · 输入税前月薪，查看完整月度与年度结果。'
+        : '输入税前月薪，自动计算第 12 个月与全年到手。';
+    }
+  }
+
+  function syncSalaryInputValues() {
+    state.schemes.forEach(function (scheme) {
+      var card = cardById(scheme.id);
+      if (!card) return;
+      var input = card.querySelector('[data-field="salary"]');
+      if (input && document.activeElement !== input) input.value = fmt(scheme.salaryInput);
+    });
+  }
+
+  function setMode(mode) {
+    if (mode === state.mode) return;
+    state.schemes.forEach(function (scheme) {
+      var result = results[scheme.id];
+      if (!result) return;
+      if (mode === 'reverse') {
+        scheme.salaryInput = Math.max(0, Calc.round2(Calc.netMetric(result, state.basis)));
+      } else {
+        scheme.salaryInput = Math.max(0, Math.round(result.gross));
+      }
+    });
+    state.mode = mode;
+    updateModeUI();
+    syncSalaryInputValues();
+    recalc();
+  }
+
+  function setBasis(basis) {
+    if (basis === state.basis) return;
+    if (state.mode === 'reverse') {
+      state.schemes.forEach(function (scheme) {
+        var result = results[scheme.id];
+        if (!result) return;
+        scheme.salaryInput = Math.max(0, Calc.round2(Calc.netMetric(result, basis)));
+      });
+    }
+    state.basis = basis;
+    updateModeUI();
+    syncSalaryInputValues();
+    recalc();
+  }
+
+  function handleInput(event) {
+    var target = event.target;
+    var card = target.closest('.scheme-card');
+    if (!card) return;
+    var scheme = findScheme(card.dataset.id);
+    if (!scheme) return;
+
+    var customKey = target.dataset.custom;
+    if (customKey) {
+      var customValue = parseAmount(target.value);
+      if (customValue !== null) {
+        var customMax = /(Lower|Upper)$/.test(customKey) ? MAX_DEDUCTION : 100;
+        scheme.custom[customKey] = clamp(customValue, 0, customMax);
+        recalc();
+      }
+      return;
+    }
+
+    var field = target.dataset.field;
+    if (!field) return;
+
+    if (field === 'name') {
+      scheme.name = target.value;
+      renderCompare();
+      renderDetailTable();
+      renderSingleResult();
+      renderSingleSelector();
+      renderProcess();
+      return;
+    }
+
+    if (field === 'salary' || field === 'bonus') {
+      var value = parseAmount(target.value);
+      if (field === 'salary') {
+        scheme.salaryInput = clamp(value === null ? 0 : value, 0, MAX_SALARY);
+      } else {
+        scheme.bonus = clamp(value === null ? 0 : value, 0, MAX_BONUS);
+      }
+      recalc();
+      return;
+    }
+
+    if (field === 'socialBase' || field === 'fundBase') {
+      var baseValue = parseAmount(target.value);
+      if (field === 'socialBase') {
+        scheme.socialBaseOverride = baseValue === null ? null : clamp(baseValue, 0, MAX_SALARY);
+      } else {
+        scheme.fundBaseOverride = baseValue === null ? null : clamp(baseValue, 0, MAX_SALARY);
+      }
+      recalc();
+      return;
+    }
+
+    if (field === 'elderlyShare') {
+      var share = parseAmount(target.value);
+      scheme.elderlyShare = clamp(share === null ? 0 : share, 0, 1500);
+      recalc();
+      return;
+    }
+
+    if (field === 'other') {
+      var other = parseAmount(target.value);
+      scheme.other = clamp(other === null ? 0 : other, 0, MAX_DEDUCTION);
+      recalc();
+    }
+  }
+
+  function handleChange(event) {
+    var target = event.target;
+    var card = target.closest('.scheme-card');
+    if (!card) return;
+    var scheme = findScheme(card.dataset.id);
+    if (!scheme) return;
+    var field = target.dataset.field;
+
+    if (field === 'city') {
+      if (target.value === 'custom' && scheme.city !== 'custom') {
+        scheme.custom = customSnapshot(scheme.city);
+      }
+      scheme.city = target.value;
+      recalc();
+      return;
+    }
+
+    if (field === 'rentAmount') {
+      var rent = Number(target.value);
+      scheme.rentAmount = isFinite(rent) ? rent : null;
+      recalc();
+      return;
+    }
+
+    if (field === 'continuing') {
+      scheme.continuing = target.checked;
+      recalc();
+    }
+  }
+
+  function handleClick(event) {
+    var card = event.target.closest('.scheme-card');
+    if (!card) return;
+    var scheme = findScheme(card.dataset.id);
+    if (!scheme) return;
+    var actionButton = event.target.closest('[data-action]');
+    if (!actionButton) return;
+    var action = actionButton.dataset.action;
+
+    if (action === 'delete') {
+      removeScheme(scheme.id);
+      return;
+    }
+
+    if (action === 'reset-social') {
+      scheme.socialBaseOverride = null;
+      recalc();
+      return;
+    }
+
+    if (action === 'reset-fund') {
+      scheme.fundBaseOverride = null;
+      recalc();
+      return;
+    }
+
+    if (action === 'children-plus' || action === 'children-minus') {
+      var delta = action === 'children-plus' ? 1 : -1;
+      scheme.children = clamp(Number(scheme.children) + delta, 0, 20);
+      recalc();
+      return;
+    }
+
+    if (action === 'housing') {
+      scheme.housing = actionButton.dataset.value;
+      recalc();
+      return;
+    }
+
+    if (action === 'elderly') {
+      scheme.elderly = actionButton.dataset.value;
+      recalc();
+      return;
+    }
+
+    if (action === 'ratio') {
+      scheme[actionButton.dataset.ratio] = Number(actionButton.dataset.value);
+      recalc();
+    }
+  }
+
+  function handleFocusIn(event) {
+    var target = event.target;
+    if (!target.matches('input[data-money], input[data-custom]')) return;
+    var value = parseAmount(target.value);
+    if (value !== null) target.value = String(value);
+  }
+
+  function handleFocusOut(event) {
+    var target = event.target;
+    var card = target.closest('.scheme-card');
+    if (!card) return;
+    var scheme = findScheme(card.dataset.id);
+    if (!scheme) return;
+
+    if (target.dataset.custom) {
+      var key = target.dataset.custom;
+      var value = parseAmount(target.value);
+      var max = /(Lower|Upper)$/.test(key) ? MAX_DEDUCTION : 100;
+      if (value === null) {
+        target.value = fmt(scheme.custom[key]);
+      } else {
+        scheme.custom[key] = clamp(value, 0, max);
+        target.value = fmt(scheme.custom[key]);
+        recalc();
+      }
+      return;
+    }
+
+    var field = target.dataset.field;
+    if (field === 'name') {
+      if (!(scheme.name || '').trim()) {
+        var index = state.schemes.indexOf(scheme);
+        scheme.name = '方案 ' + letterFor(index);
+        target.value = scheme.name;
+        renderCompare();
+        renderDetailTable();
+        renderSingleResult();
+        renderSingleSelector();
+        renderProcess();
+      }
+      return;
+    }
+
+    if (field === 'salary') {
+      var salary = parseAmount(target.value);
+      scheme.salaryInput = clamp(salary === null ? 0 : salary, 0, MAX_SALARY);
+      target.value = fmt(scheme.salaryInput);
+      recalc();
+      return;
+    }
+
+    if (field === 'bonus') {
+      var bonus = parseAmount(target.value);
+      scheme.bonus = clamp(bonus === null ? 0 : bonus, 0, MAX_BONUS);
+      target.value = fmt(scheme.bonus);
+      recalc();
+      return;
+    }
+
+    if (field === 'socialBase' || field === 'fundBase') {
+      var baseValue = parseAmount(target.value);
+      var city = Calc.resolveCity(scheme);
+      if (field === 'socialBase') {
+        scheme.socialBaseOverride = baseValue === null ? null : clamp(baseValue, 0, MAX_SALARY);
+        if (scheme.socialBaseOverride != null) {
+          scheme.socialBaseOverride = clamp(scheme.socialBaseOverride, city.social.lower, city.social.upper);
+        }
+      } else {
+        scheme.fundBaseOverride = baseValue === null ? null : clamp(baseValue, 0, MAX_SALARY);
+        if (scheme.fundBaseOverride != null) {
+          scheme.fundBaseOverride = clamp(scheme.fundBaseOverride, city.fund.lower, city.fund.upper);
+        }
+      }
+      recalc();
+      var result = results[scheme.id];
+      target.value = fmt(field === 'socialBase' ? result.socialBase : result.fundBase);
+      return;
+    }
+
+    if (field === 'elderlyShare') {
+      var share = parseAmount(target.value);
+      scheme.elderlyShare = clamp(share === null ? 0 : share, 0, 1500);
+      target.value = fmt(scheme.elderlyShare);
+      recalc();
+      return;
+    }
+
+    if (field === 'other') {
+      var other = parseAmount(target.value);
+      scheme.other = clamp(other === null ? 0 : other, 0, MAX_DEDUCTION);
+      target.value = fmt(scheme.other);
+      recalc();
+    }
+  }
+
+  dom.modeSwitch.addEventListener('click', function (event) {
+    var button = event.target.closest('button[data-mode]');
+    if (button) setMode(button.dataset.mode);
+  });
+
+  dom.basisSwitch.addEventListener('click', function (event) {
+    var button = event.target.closest('button[data-basis]');
+    if (button) setBasis(button.dataset.basis);
+  });
+
+  dom.viewSwitch.addEventListener('click', function (event) {
+    var button = event.target.closest('button[data-view]');
+    if (button) setView(button.dataset.view);
+  });
+
+  dom.singleSchemeSelect.addEventListener('change', function (event) {
+    setSingleScheme(event.target.value);
+  });
+
+  dom.singleResult.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-action="open-process"]');
+    if (!button) return;
+    var section = document.getElementById('processSection');
+    if (!section) return;
+    section.open = true;
+    var offset = window.matchMedia && window.matchMedia('(max-width: 760px)').matches ? 20 : 84;
+    window.scrollTo({
+      top: section.getBoundingClientRect().top + window.scrollY - offset,
+      behavior: 'auto'
+    });
+  });
+
+  dom.addScheme.addEventListener('click', addScheme);
+  dom.clearAll.addEventListener('click', clearAllSchemes);
+  dom.grid.addEventListener('input', handleInput);
+  dom.grid.addEventListener('change', handleChange);
+  dom.grid.addEventListener('click', handleClick);
+  dom.grid.addEventListener('focusin', handleFocusIn);
+  dom.grid.addEventListener('focusout', handleFocusOut);
+
+  dom.processTabs.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-process-index]');
+    if (!button) return;
+    state.processIndex = Number(button.dataset.processIndex);
+    renderProcess();
+  });
+
+  buildCards();
+  updateViewUI();
+  recalc();
+})();
+
+</script>
+</body>
+</html>
