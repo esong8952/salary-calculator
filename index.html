@@ -3905,9 +3905,82 @@ body.mode-reverse .salary-panel {
   pointer-events: auto;
 }
 
-.chart-dot:hover {
-  width: 9px;
-  height: 9px;
+.chart-dot.is-active {
+  width: 10px;
+  height: 10px;
+  border-color: #fff;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(91, 78, 224, 0.18);
+}
+
+.chart-hits {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+}
+
+.chart-hit {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.chart-hit:hover,
+.chart-hit.is-active {
+  background: rgba(91, 78, 224, 0.045);
+}
+
+.chart-hit:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgba(91, 78, 224, 0.42);
+}
+
+.chart-tip {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 7;
+  min-width: 156px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 12px 30px rgba(20, 25, 40, 0.16);
+  color: var(--ink);
+  font-size: 10px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.chart-tip .tip-month {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.chart-tip .tip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  line-height: 1.7;
+}
+
+.chart-tip .tip-row span {
+  color: var(--muted);
+}
+
+.chart-tip .tip-row b {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .chart-x {
@@ -4359,6 +4432,16 @@ body.mode-reverse .salary-panel {
 
   .chart-area {
     height: 130px;
+  }
+
+  .chart-tip {
+    min-width: 142px;
+    padding: 9px 10px;
+    font-size: 9.5px;
+  }
+
+  .chart-tip .tip-month {
+    font-size: 10.5px;
   }
 
   .chart-range {
@@ -5856,21 +5939,24 @@ body.mode-reverse .salary-panel {
     var points = [];
     var dots = [];
     var bars = [];
+    var hits = [];
     var labels = [];
 
     rows.forEach(function (row, index) {
-      var x = count === 1 ? 50 : (index / (count - 1)) * 100;
+      var x = count === 1 ? 50 : ((index + 0.5) / count) * 100;
       var y = 100 - ((row.cash - plotMin) / (plotMax - plotMin)) * 100;
       points.push(x.toFixed(3) + ',' + y.toFixed(3));
-      dots.push('<span class="chart-dot" style="left:' + x.toFixed(3) + '%;top:' + y.toFixed(3) + '%" title="' +
-        row.month + '月到手 ' + money(row.cash) + ' · 个税 ' + money(row.tax) + '"></span>');
-      bars.push('<span class="chart-bar" style="height:' + (Math.max(0, row.tax) / maxTax * 100).toFixed(2) + '%" title="' +
-        row.month + '月个税 ' + money(row.tax) + '"></span>');
-      labels.push('<span title="' + row.month + '月">' + row.month + '</span>');
+      dots.push('<span class="chart-dot" data-index="' + index + '" style="left:' + x.toFixed(3) + '%;top:' + y.toFixed(3) + '%"></span>');
+      bars.push('<span class="chart-bar" style="height:' + (Math.max(0, row.tax) / maxTax * 100).toFixed(2) + '%"></span>');
+      hits.push('<button type="button" class="chart-hit" data-index="' + index + '" data-month="' + row.month +
+        '" data-cash="' + row.cash + '" data-tax="' + row.tax + '" data-income="' + row.income +
+        '" data-rate="' + taxPct(row.rate) + '" aria-label="' + row.month + '月，到手' + money(row.cash) +
+        '，当月个税' + money(row.tax) + '，税前收入' + money(row.income) + '"></button>');
+      labels.push('<span>' + row.month + '</span>');
     });
 
-    return '<div class="chart-card" role="img" aria-label="逐月到手现金折线图，共 ' + count + ' 个月">' +
-      '<div class="chart-title"><strong>个税影响 · 月到手变化</strong><span>累计预扣跳档时，部分月份到手会下降</span></div>' +
+    return '<div class="chart-card" aria-label="逐月到手现金折线图，共 ' + count + ' 个月">' +
+      '<div class="chart-title"><strong>个税影响 · 月到手变化</strong><span>累计预扣跳档时，部分月份到手会下降；悬浮或点击查看数值</span></div>' +
       '<div class="chart-meta">' +
         '<span class="legend"><i class="line-dot"></i>到手现金</span>' +
         '<span class="legend"><i class="tax-dot"></i>当月个税</span>' +
@@ -5882,12 +5968,88 @@ body.mode-reverse .salary-panel {
           '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + points.join(' ') + '"></polyline></svg>' +
           '<div class="chart-bars">' + bars.join('') + '</div>' +
           '<div class="chart-dots">' + dots.join('') + '</div>' +
+          '<div class="chart-hits">' + hits.join('') + '</div>' +
+          '<div class="chart-tip" hidden></div>' +
         '</div>' +
       '</div>' +
       '<div class="chart-x" style="--chart-n:' + count + '">' + labels.join('') + '</div>' +
       '<p class="chart-tax-note">当月个税柱仅表示相对高度；横向为月份。</p>' +
     '</div>';
   }
+
+  function showChartTip(hit) {
+    var card = hit.closest('.chart-card');
+    if (!card) return;
+    var area = card.querySelector('.chart-area');
+    var tip = card.querySelector('.chart-tip');
+    if (!area || !tip) return;
+    var month = hit.dataset.month;
+    var cash = Number(hit.dataset.cash) || 0;
+    var tax = Number(hit.dataset.tax) || 0;
+    var income = Number(hit.dataset.income) || 0;
+    tip.innerHTML = '<span class="tip-month">' + month + ' 月</span>' +
+      '<div class="tip-row"><span>到手现金</span><b>' + money(cash) + '</b></div>' +
+      '<div class="tip-row"><span>当月个税</span><b>' + money(tax) + '</b></div>' +
+      '<div class="tip-row"><span>税前收入</span><b>' + money(income) + '</b></div>' +
+      '<div class="tip-row"><span>预扣率</span><b>' + hit.dataset.rate + '</b></div>';
+    tip.hidden = false;
+    var areaRect = area.getBoundingClientRect();
+    var hitRect = hit.getBoundingClientRect();
+    var tipWidth = tip.offsetWidth || 160;
+    var center = hitRect.left + hitRect.width / 2 - areaRect.left;
+    tip.style.left = Math.min(Math.max(center, tipWidth / 2 + 4), areaRect.width - tipWidth / 2 - 4) + 'px';
+    tip.style.top = '8px';
+    card.querySelectorAll('.chart-hit').forEach(function (item) {
+      item.classList.toggle('is-active', item === hit);
+    });
+    card.querySelectorAll('.chart-dot').forEach(function (dot) {
+      dot.classList.toggle('is-active', dot.dataset.index === hit.dataset.index);
+    });
+  }
+
+  function hideChartTip(card) {
+    if (!card) return;
+    var tip = card.querySelector('.chart-tip');
+    if (tip) tip.hidden = true;
+    card.querySelectorAll('.chart-hit.is-active, .chart-dot.is-active').forEach(function (item) {
+      item.classList.remove('is-active');
+    });
+  }
+
+  document.addEventListener('mouseover', function (event) {
+    var hit = event.target && event.target.closest ? event.target.closest('.chart-hit') : null;
+    if (hit) showChartTip(hit);
+  });
+
+  document.addEventListener('mouseout', function (event) {
+    var hit = event.target && event.target.closest ? event.target.closest('.chart-hit') : null;
+    if (!hit) return;
+    var next = event.relatedTarget && event.relatedTarget.closest ? event.relatedTarget.closest('.chart-hit') : null;
+    if (next && next.closest('.chart-card') === hit.closest('.chart-card')) return;
+    hideChartTip(hit.closest('.chart-card'));
+  });
+
+  document.addEventListener('click', function (event) {
+    var hit = event.target && event.target.closest ? event.target.closest('.chart-hit') : null;
+    if (hit) {
+      showChartTip(hit);
+      return;
+    }
+    document.querySelectorAll('.chart-tip').forEach(function (tip) { tip.hidden = true; });
+    document.querySelectorAll('.chart-hit.is-active, .chart-dot.is-active').forEach(function (item) {
+      item.classList.remove('is-active');
+    });
+  });
+
+  document.addEventListener('focusin', function (event) {
+    var hit = event.target && event.target.closest ? event.target.closest('.chart-hit') : null;
+    if (hit) showChartTip(hit);
+  });
+
+  document.addEventListener('focusout', function (event) {
+    var hit = event.target && event.target.closest ? event.target.closest('.chart-hit') : null;
+    if (hit) hideChartTip(hit.closest('.chart-card'));
+  });
 
   function singleRow(label, value, options) {
     options = options || {};
